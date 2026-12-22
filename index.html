@@ -1254,7 +1254,7 @@
   </div>
 
   <script>
-  const SCRIPT_API_URL = 'https://script.google.com/macros/s/AKfycby1XFgq0E_YiSF2_w4a7yeROll_wKYYXmoXAAHC9AUOq3mfECBIzvkfA6YIJCa481b5lw/exec';
+  const SCRIPT_API_URL = 'TEMPEL_LINK_EXEC_ANDA_DI_SINI';
 
   function safeCreateIcons() {
     try {
@@ -2011,6 +2011,50 @@
   function buildLhpMotifLinesGas(record) {
     const items = parsePenyimpangan(record && record['DATA PENYIMPANGAN (JSON)']);
     const perpetrators = extractLhpPerpetratorsGas(record);
+    const showPelakuIdentity = perpetrators.length > 1;
+    const hasManualPelakuMotif = items.some(function(item) {
+      return String((item && item.pelakuMotif) || '').trim() !== '';
+    });
+
+    if (hasManualPelakuMotif) {
+      const motifByPelakuKey = {};
+      items.forEach(function(item) {
+        const manual = String((item && item.pelakuMotif) || '').trim();
+        if (!manual) return;
+        const itemNik = String((item && item.pelakuNik) || '').trim().toUpperCase();
+        const itemNama = String((item && item.pelakuNama) || '').trim().toUpperCase();
+        const key = itemNik || itemNama || '__SINGLE__';
+        if (!motifByPelakuKey[key]) {
+          motifByPelakuKey[key] = manual;
+        }
+      });
+
+      const lines = [];
+      perpetrators.forEach(function(p, idx) {
+        const pNik = String((p && p.nik) || '').trim().toUpperCase();
+        const pNama = String((p && p.nama) || '').trim().toUpperCase();
+        const manual =
+          (pNik && motifByPelakuKey[pNik]) ||
+          (pNama && motifByPelakuKey[pNama]) ||
+          (perpetrators.length === 1 && motifByPelakuKey['__SINGLE__']) ||
+          '';
+        if (!manual) return;
+        if (!showPelakuIdentity) {
+          manual.split(/\r?\n/).forEach(function(ln) {
+            const trimmed = ln.trim();
+            if (trimmed) lines.push(trimmed);
+          });
+        } else {
+          const nama = (pNama || '-').trim() || '-';
+          const singkatanJab = abbreviateJabatanGas((p && p.jabatan) || '');
+          const singleLine = manual.split(/\r?\n/).map(function(ln) { return ln.trim(); }).filter(Boolean).join(' ');
+          lines.push((idx + 1) + '. (' + nama + ' - ' + singkatanJab + ') ' + singleLine);
+        }
+      });
+
+      if (lines.length > 0) return lines;
+    }
+
     return items.map(function(item, idx) {
       const itemNik = String((item && item.pelakuNik) || '').trim();
       const itemNama = String((item && item.pelakuNama) || '').trim();
@@ -2024,6 +2068,9 @@
       const tindak = formatViolationPhraseGas(item && item.violations, record && record['TINDAK PELANGGARAN']);
       const rawMotif = String((item && item.motif) || '').trim();
       const motifBody = rawMotif ? rawMotif.replace(/^karena\s+/i, '').trim() : '-';
+      if (!showPelakuIdentity) {
+        return tindak + ' karena ' + (motifBody || '-');
+      }
       return (idx + 1) + '. (' + nama + ' - ' + singkatanJab + ') ' + tindak + ' karena ' + (motifBody || '-');
     });
   }
@@ -4405,8 +4452,9 @@
     const formatPelakuHtml = function(p) {
       return esc(p.nama || '-') + ' / ' + esc(p.nik || '-') + ' / ' + esc(p.jabatan || '-');
     };
+    const showPelakuNum = perpetrators.length > 1;
     const pelakuListHtml = perpetrators.map(function(p, pIdx) {
-      return (pIdx + 1) + '. ' + formatPelakuHtml(p);
+      return (showPelakuNum ? ((pIdx + 1) + '. ') : '') + formatPelakuHtml(p);
     }).join('<br/>');
 
     const penyimpanganTablesHtml = !items.length
@@ -4417,29 +4465,36 @@
         '<th style="border:1px solid #334155;padding:8px;text-align:left;">URAIAN PENYIMPANGAN</th></tr></thead>' +
         '<tbody><tr><td style="border:1px solid #334155;padding:6px;vertical-align:top;">-</td>' +
         '<td style="border:1px solid #334155;padding:6px;vertical-align:top;">Belum ada rincian penyimpangan.</td></tr></tbody></table></div>'
-      : items.map(function(it, idx2) {
-          const pelakuLine = formatPelakuHtml(resolveItemPelaku(it));
-          const spacer = idx2 < items.length - 1 ? '<div style="font-size:10.5pt;line-height:1.2;">&nbsp;</div>' : '';
-          return '<div style="margin-bottom:' + (idx2 < items.length - 1 ? '4px' : '18px') + ';">' +
-            '<div style="margin-bottom:4px;font-size:10.5pt;font-weight:bold;">' + pelakuLine + '</div>' +
-            '<table style="border:1px solid #334155;font-size:10.5pt;"><thead><tr style="background:#f1f5f9;">' +
-            '<th style="border:1px solid #334155;padding:8px;text-align:left;">PERATURAN YANG DILANGGAR</th>' +
-            '<th style="border:1px solid #334155;padding:8px;text-align:left;">URAIAN PENYIMPANGAN</th></tr></thead><tbody>' +
-            '<tr><td style="border:1px solid #334155;padding:8px;vertical-align:top;width:36%;white-space:pre-line;">' + esc(cleanTxt(it.peraturan)) + '</td>' +
-            '<td style="border:1px solid #334155;padding:8px;vertical-align:top;width:64%;">' +
-            '<div style="font-weight:bold;margin-bottom:4px;">Penyimpangan ' + (idx2 + 1) + '</div>' +
-            '<table style="width:100%;border-collapse:collapse;font-size:10.5pt;">' +
-            '<tr><td style="width:105px;vertical-align:top;">&bull; Modus</td><td style="width:12px;vertical-align:top;">:</td><td>' + esc(cleanTxt(it.modus)) + '</td></tr>' +
-            '<tr><td style="vertical-align:top;">&bull; Motif</td><td style="vertical-align:top;">:</td><td>' + esc(cleanTxt(it.motif)) + '</td></tr>' +
-            '<tr><td style="vertical-align:top;">&bull; Seharusnya</td><td style="vertical-align:top;">:</td><td>' + esc(cleanTxt(it.seharusnya)) + '</td></tr>' +
+      : (function() {
+          const penyimpanganCountByPelaku = {};
+          return items.map(function(it, idx2) {
+            const pInfo = resolveItemPelaku(it);
+            const pKey = String(pInfo.nik || '').trim().toUpperCase() + '||' + String(pInfo.nama || '').trim().toUpperCase();
+            const pNo = (penyimpanganCountByPelaku[pKey] || 0) + 1;
+            penyimpanganCountByPelaku[pKey] = pNo;
+            const pelakuLine = formatPelakuHtml(pInfo);
+            const spacer = idx2 < items.length - 1 ? '<div style="font-size:10.5pt;line-height:1.2;">&nbsp;</div>' : '';
+            return '<div style="margin-bottom:' + (idx2 < items.length - 1 ? '4px' : '18px') + ';">' +
+              '<div style="margin-bottom:4px;font-size:10.5pt;font-weight:bold;">' + pelakuLine + '</div>' +
+              '<table style="border:1px solid #334155;font-size:10.5pt;"><thead><tr style="background:#f1f5f9;">' +
+              '<th style="border:1px solid #334155;padding:8px;text-align:left;">PERATURAN YANG DILANGGAR</th>' +
+              '<th style="border:1px solid #334155;padding:8px;text-align:left;">URAIAN PENYIMPANGAN</th></tr></thead><tbody>' +
+              '<tr><td style="border:1px solid #334155;padding:8px;vertical-align:top;width:36%;white-space:pre-line;">' + esc(cleanTxt(it.peraturan)) + '</td>' +
+              '<td style="border:1px solid #334155;padding:8px;vertical-align:top;width:64%;">' +
+              '<div style="font-weight:bold;margin-bottom:4px;">Penyimpangan ' + pNo + '</div>' +
+              '<table style="width:100%;border-collapse:collapse;font-size:10.5pt;">' +
+              '<tr><td style="width:105px;vertical-align:top;">&bull; Modus</td><td style="width:12px;vertical-align:top;">:</td><td>' + esc(cleanTxt(it.modus)) + '</td></tr>' +
+              '<tr><td style="vertical-align:top;">&bull; Motif</td><td style="vertical-align:top;">:</td><td>' + esc(cleanTxt(it.motif)) + '</td></tr>' +
+              '<tr><td style="vertical-align:top;">&bull; Seharusnya</td><td style="vertical-align:top;">:</td><td>' + esc(cleanTxt(it.seharusnya)) + '</td></tr>' +
             '<tr><td style="vertical-align:top;">&bull; Akibatnya</td><td style="vertical-align:top;">:</td><td>' + esc(cleanTxt(it.akibatnya)) + '</td></tr>' +
             '<tr><td style="vertical-align:top;">&bull; Terungkap</td><td style="vertical-align:top;">:</td><td><strong>' + esc(formatRpCommaNoSpace(it.terungkap)) + '</strong></td></tr>' +
-            '</table></td></tr></tbody></table></div>' + spacer;
-        }).join('');
+              '</table></td></tr></tbody></table></div>' + spacer;
+          }).join('');
+        })();
 
     const html = '<!DOCTYPE html><html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8" /><title>LHP ' + esc(kode) + '</title>' +
       '<style>body{font-family:Arial,Calibri,sans-serif;font-size:10.5pt;color:#0f172a;line-height:1.4;}table{border-collapse:collapse;width:100%;}</style></head><body>' +
-      '<table style="margin-bottom:10px;"><tr><td style="font-weight:bold;font-size:11pt;">Inventory Control IDM</td><td style="text-align:right;font-size:9.5pt;color:#475569;">Update : 10 &ndash; 11 &ndash; 2026</td></tr></table>' +
+      '<table style="margin-bottom:10px;"><tr><td style="font-weight:bold;font-size:11pt;">Inventory Control IDM</td><td style="text-align:right;font-size:9.5pt;color:#475569;">Update : ' + esc(tglBuatEnDash) + '</td></tr></table>' +
       '<div style="font-size:13pt;font-weight:bold;text-decoration:underline;">LAPORAN HASIL PENYIDIKAN</div>' +
       '<div style="font-size:10.5pt;margin-bottom:12px;">Nomor : ' + esc(nomor) + '</div>' +
       '<div style="text-align:right;margin-bottom:10px;">Medan, ' + esc(tglBuatEnDash) + '</div>' +
@@ -4518,7 +4573,7 @@
 
     const csvRows = [
       [],
-      ['', 'Inventory Control IDM', '', '', '', '', '', '', '', '', '', 'Update : 10 \u2013 11 \u2013 2026'],
+      ['', 'Inventory Control IDM', '', '', '', '', '', '', '', '', '', 'Update : ' + tglBuatEnDash],
       [],
       ['', 'LAPORAN HASIL PENYIDIKAN'],
       ['', 'Nomor : ' + nomor],
@@ -4537,11 +4592,13 @@
       []
     ];
 
+    const showPelakuNum = perpetrators.length > 1;
     perpetrators.forEach(function(p, pIdx) {
+      const pLabel = (showPelakuNum ? ((pIdx + 1) + '. ') : '') + formatPelakuText(p);
       if (pIdx === 0) {
-        csvRows.push(['', 'I.       Pelaku Fraud', '', '', ':', (pIdx + 1) + '. ' + formatPelakuText(p)]);
+        csvRows.push(['', 'I.       Pelaku Fraud', '', '', ':', pLabel]);
       } else {
-        csvRows.push(['', '', '', '', '', (pIdx + 1) + '. ' + formatPelakuText(p)]);
+        csvRows.push(['', '', '', '', '', pLabel]);
       }
     });
 
@@ -4576,13 +4633,18 @@
       csvRows.push(['', 'PERATURAN YANG DILANGGAR', '', '', '', '', 'URAIAN PENYIMPANGAN']);
       csvRows.push(['', '-', '', '', '', '', 'Belum ada rincian penyimpangan.']);
     } else {
+      const penyimpanganCountByPelaku = {};
       items.forEach((it, idx2) => {
         if (idx2 > 0) {
           csvRows.push([]);
         }
-        csvRows.push(['', formatPelakuText(resolveItemPelaku(it))]);
+        const pInfo = resolveItemPelaku(it);
+        const pKey = String(pInfo.nik || '').trim().toUpperCase() + '||' + String(pInfo.nama || '').trim().toUpperCase();
+        const pNo = (penyimpanganCountByPelaku[pKey] || 0) + 1;
+        penyimpanganCountByPelaku[pKey] = pNo;
+        csvRows.push(['', formatPelakuText(pInfo)]);
         csvRows.push(['', 'PERATURAN YANG DILANGGAR', '', '', '', '', 'URAIAN PENYIMPANGAN']);
-        csvRows.push(['', '', '', '', '', '', 'Penyimpangan ' + (idx2 + 1)]);
+        csvRows.push(['', '', '', '', '', '', 'Penyimpangan ' + pNo]);
         const peraturanLines = cleanTxt(it.peraturan).split(/\r\n|\r|\n/);
         csvRows.push(['', peraturanLines[0] || '-', '', '', '', '', '\u25CF', 'Modus', ':', cleanTxt(it.modus)]);
         for (let k = 1; k < peraturanLines.length; k++) {
@@ -4603,8 +4665,21 @@
       [],
       [],
       ['', '           (                             )', '', '', '', '', '', '(                             )'],
-      ['', '                       ICM', '', '', '', '', '', 'SPV Investigasi']
+      ['', '                       ICM', '', '', '', '', '', 'SPV Investigasi'],
+      [],
+      ['', 'Kode Toko', '', '', ':', kode],
+      ['', 'Nama Toko', '', '', ':', namaToko]
     );
+
+    for (let pIdx = 0; pIdx < 5; pIdx++) {
+      const p = perpetrators[pIdx];
+      const num = pIdx + 1;
+      csvRows.push(
+        ['', 'NIK Pelaku ' + num, '', '', ':', p ? String(p.nik || '').trim() : ''],
+        ['', 'Nama Pelaku ' + num, '', '', ':', p ? String(p.nama || '').trim() : ''],
+        ['', 'Jabatan Pelaku ' + num, '', '', ':', p ? String(p.jabatan || '').trim() : '']
+      );
+    }
 
     const escCsv = v => {
       const s = v === null || v === undefined ? '' : String(v);
@@ -4727,7 +4802,7 @@
       f['ID'] = buildAutoId(mod, '', t);
     }
     state.lhpDraftByGroup = {};
-    state.lhpPelakuList = [{ nik: '', nama: '', jabatan: '', selectedViolations: [], searchQuery: '', dropdownOpen: false }];
+    state.lhpPelakuList = [{ nik: '', nama: '', jabatan: '', selectedViolations: [], motif: '', searchQuery: '', dropdownOpen: false }];
     state.lhpUraianManual = false;
     state.lhpLastAutoUraian = '';
     state.lhpLegacyTindak = '';
@@ -4768,11 +4843,21 @@
             if (pViolations.indexOf(v) === -1) pViolations.push(v);
           });
         }
+        const manualMotifItem = matchingItems.find(function(it) {
+          return it && String(it.pelakuMotif || '').trim() !== '';
+        });
+        const legacyMotifItem = matchingItems.find(function(it) {
+          return it && String(it.motif || '').trim() !== '';
+        });
+        const restoredMotif = manualMotifItem
+          ? String(manualMotifItem.pelakuMotif || '')
+          : (legacyMotifItem ? String(legacyMotifItem.motif || '') : '');
         return {
           nik: p.nik.toUpperCase(),
           nama: p.nama.toUpperCase(),
           jabatan: p.jabatan.toUpperCase(),
           selectedViolations: pViolations,
+          motif: restoredMotif,
           searchQuery: '',
           dropdownOpen: false
         };
@@ -5397,7 +5482,7 @@
   function changeLhpJumlahPelaku(nextCount) {
     const count = Math.max(1, Math.min(10, Number(nextCount) || 1));
     while (state.lhpPelakuList.length < count) {
-      state.lhpPelakuList.push({ nik: '', nama: '', jabatan: '', selectedViolations: [], searchQuery: '', dropdownOpen: false });
+      state.lhpPelakuList.push({ nik: '', nama: '', jabatan: '', selectedViolations: [], motif: '', searchQuery: '', dropdownOpen: false });
     }
     if (state.lhpPelakuList.length > count) {
       state.lhpPelakuList.length = count;
@@ -5499,6 +5584,12 @@
         '<div id="lhp-tp-badges-' + pIdx + '" class="flex flex-wrap gap-1.5">' + badgesHtml + '</div>' +
         legacyHtml +
         '<div id="lhp-tp-error-' + pIdx + '" class="hidden flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg t-alert-danger text-xs font-semibold"></div>' +
+        '</div>' +
+        '<div>' +
+        '<label for="lhp-pelaku-motif-' + pIdx + '" class="block text-xs font-semibold t-sub mb-1.5">' +
+        (totalP > 1 ? ('VII. Motif Pelaku ' + (pIdx + 1)) : 'VII. Motif') +
+        ' <span class="t-danger">*</span></label>' +
+        '<textarea id="lhp-pelaku-motif-' + pIdx + '" rows="2" required oninput="setLhpPelakuField(' + pIdx + ',\'motif\',this.value)" placeholder="Isi manual motif pelaku untuk bagian VII. Motif..." class="w-full px-3 py-2 text-sm glass-input rounded-lg">' + esc(pelaku.motif || '') + '</textarea>' +
         '</div></div>';
     }).join('');
   }
@@ -5965,6 +6056,7 @@
         if (pEntry.nik) obj.pelakuNik = String(pEntry.nik).trim().toUpperCase();
         if (pEntry.nama) obj.pelakuNama = String(pEntry.nama).trim().toUpperCase();
         if (pEntry.jabatan) obj.pelakuJabatan = String(pEntry.jabatan).trim().toUpperCase();
+        if (pEntry.motif && String(pEntry.motif).trim()) obj.pelakuMotif = String(pEntry.motif).trim();
         if (it.violations && it.violations.length) obj.violations = it.violations;
         return obj;
       }));
