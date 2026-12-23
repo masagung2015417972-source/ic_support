@@ -918,7 +918,7 @@
 
   <!-- HALAMAN LOGIN PERSONIL -->
   <div id="login-screen" class="hidden fixed inset-0 z-50 w-full h-full overflow-y-auto flex items-center justify-center p-4 bg-[#0f172a]">
-    <div id="vanta-login-bg" class="fixed inset-0 z-0 w-full h-full" aria-hidden="true"></div>
+    <div id="vanta-login-bg" class="absolute inset-0 z-0 w-full h-full" aria-hidden="true"></div>
     <div class="relative z-10 w-full max-w-md backdrop-blur-md bg-white/85 dark:bg-slate-900/85 border border-white/40 dark:border-slate-700/60 shadow-2xl rounded-2xl p-6 sm:p-8 space-y-6">
       <div class="text-center space-y-2">
         <div class="mx-auto w-16 h-16 flex items-center justify-center overflow-hidden">
@@ -2923,34 +2923,48 @@
     vantaLoginInstance = null;
   }
 
-  function initVantaEffects() {
-    destroyVantaEffects();
-    if (!window.VANTA || typeof window.VANTA.NET !== 'function') return;
-    var palette = getVantaColorsGas();
+  var vantaRetryTimer = null;
 
+  function initVantaEffects(retryCount) {
+    destroyVantaEffects();
+    if (vantaRetryTimer) { clearTimeout(vantaRetryTimer); vantaRetryTimer = null; }
     var loginScreen = document.getElementById('login-screen');
     var loginBg = document.getElementById('vanta-login-bg');
-    if (loginScreen && !loginScreen.classList.contains('hidden') && loginBg) {
-      loginScreen.classList.remove('bg-teal-800', 'bg-sky-800', 'bg-[#090d16]');
-      loginScreen.classList.add('bg-[#0f172a]');
-      try {
-        vantaLoginInstance = window.VANTA.NET({
-          el: loginBg,
-          mouseControls: true,
-          touchControls: true,
-          gyroControls: false,
-          minHeight: 200.00,
-          minWidth: 200.00,
-          scale: 1.00,
-          scaleMobile: 1.00,
-          points: 9.00,
-          maxDistance: 20.00,
-          spacing: 17.00,
-          backgroundColor: palette.backgroundColor,
-          color: palette.color
-        });
-      } catch (e) { vantaLoginInstance = null; }
+    if (!loginScreen || loginScreen.classList.contains('hidden') || !loginBg) return;
+
+    if (!window.VANTA || typeof window.VANTA.NET !== 'function' || !window.THREE) {
+      var tries = typeof retryCount === 'number' ? retryCount : 0;
+      if (tries < 20) {
+        vantaRetryTimer = setTimeout(function() { initVantaEffects(tries + 1); }, 150);
+      }
+      return;
     }
+
+    var palette = getVantaColorsGas();
+    loginScreen.classList.remove('bg-teal-800', 'bg-sky-800', 'bg-[#090d16]');
+    loginScreen.classList.add('bg-[#0f172a]');
+    try {
+      vantaLoginInstance = window.VANTA.NET({
+        el: loginBg,
+        mouseControls: true,
+        touchControls: true,
+        gyroControls: false,
+        minHeight: 200.00,
+        minWidth: 200.00,
+        scale: 1.00,
+        scaleMobile: 1.00,
+        points: 9.00,
+        maxDistance: 20.00,
+        spacing: 17.00,
+        backgroundColor: palette.backgroundColor,
+        color: palette.color
+      });
+      if (vantaLoginInstance && typeof vantaLoginInstance.resize === 'function') {
+        requestAnimationFrame(function() {
+          try { if (vantaLoginInstance) vantaLoginInstance.resize(); } catch (e) {}
+        });
+      }
+    } catch (e) { vantaLoginInstance = null; }
   }
 
   function applyThemeClass(themeKey) {
@@ -5156,7 +5170,8 @@
         return '<tr class="t-table-row transition-colors"><td class="px-4 py-3 whitespace-nowrap"><div class="font-mono-tabular font-semibold t-text">' + esc(r['ID']) + '</div><div class="t-muted">' + tglId(r[dateKey]) + '</div></td>' +
           '<td class="px-4 py-3 whitespace-nowrap"><div class="font-semibold t-text"><span class="font-mono-tabular t-accent">' + esc(r['KODE TOKO']) + '</span> — ' + esc(r['NAMA TOKO']) + '</div><div class="t-muted">AM: ' + esc(r['AM']) + ' / AS: ' + esc(r[asKey]) + '</div></td>' +
           '<td class="px-4 py-3 whitespace-nowrap">' + sum + '</td>' +
-          '<td class="px-4 py-3 whitespace-nowrap text-right"><button onclick="editRow(\'' + mod + '\', ' + globalIdx + ')" class="px-2.5 py-1.5 mr-1.5 font-semibold t-ghost-btn rounded-lg">Edit</button>' +
+          '<td class="px-4 py-3 whitespace-nowrap text-right">' +
+          ((state.isOwner && state.session && String(state.session.nip || '').trim() === OWNER_NIP) ? '<button onclick="editRow(\'' + mod + '\', ' + globalIdx + ')" class="px-2.5 py-1.5 mr-1.5 font-semibold t-ghost-btn rounded-lg">Edit</button>' : '') +
           '<button onclick="openReportFromRow(\'' + mod + '\', ' + globalIdx + ')" class="px-2.5 py-1.5 font-semibold t-btn-primary rounded-lg">Kirim</button>' +
           ((state.isOwner && state.session && String(state.session.nip || '').trim() === OWNER_NIP) ? '<button type="button" onclick="requestDeleteRow(\'' + mod + '\', ' + globalIdx + ')" class="px-2.5 py-1.5 ml-1.5 font-semibold t-btn-danger rounded-lg">Hapus Data</button>' : '') +
           '</td></tr>';
@@ -5848,7 +5863,8 @@
           '<td class="px-4 py-3 whitespace-nowrap align-top"><div class="font-semibold t-text"><span class="t-accent font-mono-tabular">' + esc(r['KODE TOKO']) + '</span> — ' + esc(r['NAMA TOKO']) + '</div><div class="t-muted font-mono-tabular">NKL: <strong class="t-danger">' + rp(r['NKL']) + '</strong></div></td>' +
           '<td class="px-4 py-3 whitespace-nowrap align-top">' + pelakuCellHtml + '</td>' +
           '<td class="px-4 py-3 align-top"><div class="font-bold t-accent font-mono-tabular">' + rp(nom) + ' (' + items.length + ' penyimpangan)</div><div class="text-[11px] t-muted">' + esc(terbilangRupiah(nom)) + '</div></td>' +
-          '<td class="px-4 py-3 whitespace-nowrap text-right align-top"><button onclick="editRow(\'LHP\', ' + globalIdx + ')" class="px-2.5 py-1.5 mr-1.5 font-semibold t-ghost-btn rounded-lg">Edit</button>' +
+          '<td class="px-4 py-3 whitespace-nowrap text-right align-top">' +
+          ((state.isOwner && state.session && String(state.session.nip || '').trim() === OWNER_NIP) ? '<button onclick="editRow(\'LHP\', ' + globalIdx + ')" class="px-2.5 py-1.5 mr-1.5 font-semibold t-ghost-btn rounded-lg">Edit</button>' : '') +
           '<button onclick="downloadLhpCsvByIdx(' + globalIdx + ')" class="px-2.5 py-1.5 mr-1.5 font-semibold t-btn-primary rounded-lg">CSV</button>' +
           '<button onclick="downloadLhpWordByIdx(' + globalIdx + ')" class="px-2.5 py-1.5 font-semibold t-ghost-btn t-accent rounded-lg">Word (.doc)</button>' +
           ((state.isOwner && state.session && String(state.session.nip || '').trim() === OWNER_NIP) ? '<button type="button" onclick="requestDeleteRow(\'LHP\', ' + globalIdx + ')" class="px-2.5 py-1.5 ml-1.5 font-semibold t-btn-danger rounded-lg">Hapus Data</button>' : '') +
