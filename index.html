@@ -917,8 +917,8 @@
   <div class="pointer-events-none fixed inset-0 glass-grid-overlay z-0"></div>
 
   <!-- HALAMAN LOGIN PERSONIL -->
-  <div id="login-screen" class="hidden relative z-40 min-h-screen overflow-hidden flex items-center justify-center p-4 bg-[#0f172a]">
-    <div id="vanta-login-bg" class="absolute inset-0 z-0" aria-hidden="true"></div>
+  <div id="login-screen" class="hidden fixed inset-0 z-50 w-full h-full overflow-y-auto flex items-center justify-center p-4 bg-[#0f172a]">
+    <div id="vanta-login-bg" class="fixed inset-0 z-0 w-full h-full" aria-hidden="true"></div>
     <div class="relative z-10 w-full max-w-md backdrop-blur-md bg-white/85 dark:bg-slate-900/85 border border-white/40 dark:border-slate-700/60 shadow-2xl rounded-2xl p-6 sm:p-8 space-y-6">
       <div class="text-center space-y-2">
         <div class="mx-auto w-16 h-16 flex items-center justify-center overflow-hidden">
@@ -965,7 +965,7 @@
   </div>
 
   <!-- LAYOUT WRAPPER UNTUK SIDEBAR DESKTOP -->
-  <div id="app-shell-wrap" class="lg:pl-64">
+  <div id="app-shell-wrap" class="hidden">
   <!-- STICKY TOP GLASS HEADER -->
   <header id="app-header" class="hidden sticky top-0 z-30 glass-header t-text">
     <div class="w-full px-3 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-2 sm:gap-3">
@@ -1004,9 +1004,9 @@
   </header>
 
   <!-- SIDEBAR NAVIGASI (DESKTOP) -->
-  <div id="nav-drawer" class="hidden lg:block fixed inset-y-0 left-0 right-auto w-64 z-40">
+  <div id="nav-drawer" class="hidden fixed inset-y-0 left-0 right-auto w-64 z-40">
     <div onclick="toggleDrawer(false)" class="absolute inset-0 bg-slate-950/65 backdrop-blur-sm lg:hidden"></div>
-    <aside class="relative w-72 max-w-[85vw] lg:w-64 lg:max-w-none h-full glass-drawer t-text flex flex-col">
+    <aside id="sidebar" class="hidden relative w-72 max-w-[85vw] lg:w-64 lg:max-w-none h-full glass-drawer t-text flex flex-col">
       <div class="flex items-center justify-between px-4 h-14 border-b t-border">
         <div class="flex items-center gap-1.5 min-w-0">
           <div class="w-8 h-12 flex items-center justify-center overflow-hidden shrink-0">
@@ -1123,11 +1123,10 @@
             <div id="avatar-picker-grid" class="grid grid-cols-2 gap-3.5 pt-1"></div>
           </div>
 
-          <!-- Bagian 2: Foto Sampul Profil (KHUSUS OWNER) -->
-          <div id="cover-photo-section" class="hidden space-y-3 pt-4 border-t t-border">
+          <!-- Bagian 2: Foto Sampul Profil (Semua User) -->
+          <div id="cover-photo-section" class="space-y-3 pt-4 border-t t-border">
             <div class="flex items-center justify-between gap-2">
               <div class="text-[11px] font-bold uppercase tracking-wider t-muted">Foto Sampul Profil</div>
-              <span class="px-2 py-0.5 text-[10px] font-bold rounded-full t-owner-badge shrink-0">OWNER</span>
             </div>
             <div id="cover-picker-preview" class="hidden relative h-24 rounded-2xl overflow-hidden border t-border shadow-inner bg-slate-900">
               <div class="absolute inset-0 bg-gradient-to-t from-slate-900/75 via-slate-900/35 to-slate-900/15"></div>
@@ -2525,10 +2524,6 @@
     }
     try {
       if (currentCropMode === 'cover') {
-        if (!isRealOwnerSessionGas()) {
-          cancelAvatarCropGas();
-          return;
-        }
         var coverCanvas = avatarCropperInstance.getCroppedCanvas({
           width: 800,
           height: 250,
@@ -2570,7 +2565,6 @@
 
   function openImageCropper(file, mode) {
     var activeMode = mode === 'cover' ? 'cover' : 'avatar';
-    if (activeMode === 'cover' && !isRealOwnerSessionGas()) return;
     if (!file) return;
     var errEl = document.getElementById(activeMode === 'cover' ? 'cover-upload-error' : 'avatar-upload-error');
     var lblEl = document.getElementById(activeMode === 'cover' ? 'cover-gallery-label' : 'avatar-gallery-label');
@@ -2697,10 +2691,6 @@
   function syncCoverSectionModalGas() {
     var sec = document.getElementById('cover-photo-section');
     if (!sec) return;
-    if (!isRealOwnerSessionGas()) {
-      sec.classList.add('hidden');
-      return;
-    }
     sec.classList.remove('hidden');
     var errEl = document.getElementById('cover-upload-error');
     if (errEl) { errEl.textContent = ''; errEl.classList.add('hidden'); }
@@ -2708,7 +2698,7 @@
     var previewEl = document.getElementById('cover-picker-preview');
     var nameEl = document.getElementById('cover-preview-name');
     var removeBtn = document.getElementById('btn-remove-cover');
-    if (nameEl && state.session) nameEl.textContent = state.session.nama || state.session.pic || 'OWNER';
+    if (nameEl && state.session) nameEl.textContent = state.session.nama || state.session.pic || 'USER';
     if (cover) {
       if (previewEl) {
         previewEl.style.backgroundImage = 'url(' + cover + ')';
@@ -2733,7 +2723,6 @@
   }
 
   function handleGalleryCoverChangeGas(inputEl) {
-    if (!isRealOwnerSessionGas()) return;
     var file = inputEl && inputEl.files ? inputEl.files[0] : null;
     if (inputEl) inputEl.value = '';
     if (!file) return;
@@ -2741,7 +2730,6 @@
   }
 
   function handleRemoveCoverPhotoGas() {
-    if (!isRealOwnerSessionGas()) return;
     removeProfileCoverGas();
     syncCoverSectionModalGas();
     if (state.activeMenu === 'SAYA') render();
@@ -3307,16 +3295,23 @@
     if (breadcrumbEl) breadcrumbEl.textContent = 'SAYA';
     if (modActions) { modActions.classList.add('hidden'); modActions.classList.remove('flex'); }
     const loginEl = document.getElementById('login-screen');
+    const shellWrapEl = document.getElementById('app-shell-wrap');
     const headerEl = document.getElementById('app-header');
     const mainEl = document.getElementById('app-main');
     const navEl = document.getElementById('nav-drawer');
+    const sidebarEl = document.getElementById('sidebar');
     if (loginEl) loginEl.classList.add('hidden');
     destroyVantaEffects();
+    if (shellWrapEl) {
+      shellWrapEl.classList.remove('hidden');
+      shellWrapEl.classList.add('lg:pl-64');
+    }
     if (headerEl) {
       headerEl.classList.add('hidden');
       headerEl.classList.remove('lg:hidden');
     }
     if (mainEl) mainEl.classList.remove('hidden');
+    if (sidebarEl) sidebarEl.classList.remove('hidden');
     if (navEl) {
       navEl.classList.add('hidden', 'lg:block');
     }
@@ -3395,7 +3390,14 @@
     if (breadcrumbEl) breadcrumbEl.textContent = 'SAYA';
     if (modActions) { modActions.classList.add('hidden'); modActions.classList.remove('flex'); }
     toggleDrawer(false);
+    const shellWrapEl = document.getElementById('app-shell-wrap');
     const navEl = document.getElementById('nav-drawer');
+    const sidebarEl = document.getElementById('sidebar');
+    if (shellWrapEl) {
+      shellWrapEl.classList.remove('lg:pl-64');
+      shellWrapEl.classList.add('hidden');
+    }
+    if (sidebarEl) sidebarEl.classList.add('hidden');
     if (navEl) {
       navEl.classList.remove('lg:block');
       navEl.classList.add('hidden');
@@ -3418,7 +3420,7 @@
     }
     if (mainEl) mainEl.classList.add('hidden');
     if (loginEl) loginEl.classList.remove('hidden');
-    initVantaEffects();
+    requestAnimationFrame(function() { initVantaEffects(); });
     const nipInp = document.getElementById('login-nip');
     const passInp = document.getElementById('login-password');
     if (nipInp) nipInp.value = '';
@@ -7742,14 +7744,26 @@
       state.isOwner = String(savedSession.nip).trim() === OWNER_NIP;
       enterAuthenticatedApp();
     } else {
+      const shellWrapEl = document.getElementById('app-shell-wrap');
       const headerEl = document.getElementById('app-header');
       const mainEl = document.getElementById('app-main');
+      const navEl = document.getElementById('nav-drawer');
+      const sidebarEl = document.getElementById('sidebar');
       const loginEl = document.getElementById('login-screen');
+      if (shellWrapEl) {
+        shellWrapEl.classList.remove('lg:pl-64');
+        shellWrapEl.classList.add('hidden');
+      }
+      if (sidebarEl) sidebarEl.classList.add('hidden');
+      if (navEl) {
+        navEl.classList.remove('lg:block');
+        navEl.classList.add('hidden');
+      }
       if (headerEl) headerEl.classList.add('hidden');
       if (mainEl) mainEl.classList.add('hidden');
       if (loginEl) loginEl.classList.remove('hidden');
       safeCreateIcons();
-      initVantaEffects();
+      requestAnimationFrame(function() { initVantaEffects(); });
     }
   });
 </script>
