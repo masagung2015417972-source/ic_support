@@ -13,6 +13,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/vanta@latest/dist/vanta.net.min.js"></script>
   <style>
   :root {
     --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
@@ -830,14 +832,47 @@
   ::-webkit-scrollbar-thumb:hover {
     background: var(--t-scroll-thumb-hover);
   }
+
+  @keyframes bottomSheetSlideUp {
+    from {
+      transform: translateY(100%);
+      opacity: 0.7;
+    }
+    to {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+
+  @keyframes panelSlideFromLeft {
+    from {
+      transform: translateX(-100%);
+      opacity: 0.85;
+    }
+    to {
+      transform: translateX(0);
+      opacity: 1;
+    }
+  }
+
+  .bottom-sheet-enter {
+    animation: bottomSheetSlideUp 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @media (min-width: 1024px) {
+    .bottom-sheet-enter {
+      animation: panelSlideFromLeft 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+  }
 </style>
 </head>
 <body class="min-h-screen glass-backdrop t-text antialiased relative overflow-x-hidden">
   <div class="pointer-events-none fixed inset-0 glass-grid-overlay z-0"></div>
 
   <!-- HALAMAN LOGIN PERSONIL -->
-  <div id="login-screen" class="hidden relative z-40 min-h-screen flex items-center justify-center p-4">
-    <div class="w-full max-w-md glass-card rounded-2xl p-6 sm:p-8 space-y-6">
+  <div id="login-screen" class="hidden relative z-40 min-h-screen overflow-hidden flex items-center justify-center p-4 bg-[#0f172a]">
+    <div id="vanta-login-bg" class="absolute inset-0 z-0" aria-hidden="true"></div>
+    <div class="relative z-10 w-full max-w-md backdrop-blur-md bg-white/85 dark:bg-slate-900/85 border border-white/40 dark:border-slate-700/60 shadow-2xl rounded-2xl p-6 sm:p-8 space-y-6">
       <div class="text-center space-y-2">
         <div class="mx-auto w-16 h-16 flex items-center justify-center overflow-hidden">
           <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAYAAAD0eNT6AABZaElEQVR4Ae3AA6AkWZbG8f937o3IzKdyS2Oubdu2bdu2bdu2bWmMnpZKr54yMyLu+Xa3anqmhztr1S+46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG46qqrrrrqqqv+vyG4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/7u/+9u/+4e//4e/+sM/+qPf+8M/+MPffuKTnngvV1111f9EiKuuuur/hBtvvGnnMY951Eu80iu+0mu+xEu8xMu/9Eu/zMvdcMP1pza3trYign8PZ8MGYzC0ltP+/t7erc+49Y4/+9M/+8O//fu///M//9M/+4M/+/M/ewJXXXXV/waIq6666v+k6667dvbgBz34oQ95yEMf/pCHPOSR11933Y3XXnft9dddf/2NOzvHtjcXi42t7Z1jpUbpulJCpdjY4GmapqOjw+Xh4eHBxYsXz+1f2tu/57577rn7rrvvuO0Ztz39Gbfd9rQnP+XJ//DkJz/5PFddddX/Roirrrrq/51rr71Wi/l8Y7GxsVNr13dd7STJdmZmjuM4rFbDqk3j8tZn3HrEVVdd9X8N4qqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+G4Kqrrrrqqquu+v+GfwSGA5xeo2VgdAAAAABJRU5ErkJggg==" alt="IC Support" class="w-full h-full object-contain scale-[2.15] ic-brand-logo select-none" draggable="false" />
@@ -888,38 +923,20 @@
   <header id="app-header" class="hidden sticky top-0 z-30 glass-header t-text">
     <div class="w-full px-3 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-2 sm:gap-3">
       <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
-        <button id="btn-open-drawer" type="button" onclick="toggleDrawer(true)" aria-label="Buka Menu"
-          class="lg:hidden p-2 -ml-1.5 rounded-lg t-sub t-nav-idle transition-colors shrink-0">
-          <i data-lucide="menu" class="w-5 h-5"></i>
-        </button>
         <div class="flex flex-col justify-center leading-tight min-w-0 shrink-0">
           <div class="font-display font-bold text-sm sm:text-base tracking-tight t-text whitespace-nowrap">IC Support</div>
-          <span id="header-breadcrumb" class="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider t-accent truncate">HOME</span>
-        </div>
-
-        <div id="header-module-actions" class="hidden items-center gap-2 ml-1 sm:ml-3 shrink-0">
-          <button type="button" onclick="openFormModal(state.activeMenu, null)"
-            class="btn-sheen inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold t-btn-primary rounded-lg transition-colors whitespace-nowrap">
-            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-            <span>Input Data</span>
-          </button>
-          <button type="button" onclick="downloadModuleCsv(state.activeMenu)"
-            class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold t-ghost-btn rounded-lg transition-colors whitespace-nowrap">
-            <i data-lucide="download" class="w-3.5 h-3.5"></i>
-            <span class="hidden sm:inline">Download CSV</span>
-            <span class="sm:hidden">CSV</span>
-          </button>
+          <span id="header-breadcrumb" class="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider t-accent truncate">SAYA</span>
         </div>
       </div>
 
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <div id="header-user-pill" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg glass-card text-xs">
-          <span id="header-user-pic" class="font-semibold t-text truncate max-w-[100px]"></span>
-          <span id="owner-badge" title="Owner & Admin Utama (2015417972)"
-            class="hidden items-center gap-1 px-2 py-0.5 text-[10px] font-bold rounded-full bg-gradient-to-r from-amber-500 to-indigo-600 text-white border border-amber-300/60 shadow-sm whitespace-nowrap">
-            <i data-lucide="crown" class="w-3 h-3 text-amber-200"></i>
-            <span>OWNER</span>
-          </span>
+        <div id="header-module-actions" class="hidden items-center gap-2 shrink-0">
+          <button type="button" onclick="downloadModuleCsv(state.activeMenu)"
+            class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-xs font-semibold t-ghost-btn rounded-lg transition-colors whitespace-nowrap">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">Download CSV</span>
+            <span class="sm:hidden">CSV</span>
+          </button>
         </div>
 
         <button id="btn-refresh-master-cache" type="button" onclick="handleRefreshMasterCache()"
@@ -939,8 +956,8 @@
     </div>
   </header>
 
-  <!-- SIDEBAR NAVIGASI -->
-  <div id="nav-drawer" class="fixed inset-0 z-50 lg:inset-y-0 lg:left-0 lg:right-auto lg:w-64 lg:z-40 hidden">
+  <!-- SIDEBAR NAVIGASI (DESKTOP) -->
+  <div id="nav-drawer" class="hidden lg:block fixed inset-y-0 left-0 right-auto w-64 z-40">
     <div onclick="toggleDrawer(false)" class="absolute inset-0 bg-slate-950/65 backdrop-blur-sm lg:hidden"></div>
     <aside class="relative w-72 max-w-[85vw] lg:w-64 lg:max-w-none h-full glass-drawer t-text flex flex-col">
       <div class="flex items-center justify-between px-4 h-14 border-b t-border">
@@ -956,42 +973,15 @@
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
-      <div class="flex-1 overflow-y-auto px-3 py-4 space-y-3">
+      <div class="flex-1 overflow-y-auto px-3 py-4">
         <nav id="drawer-nav-items" class="space-y-1.5"></nav>
-        <div id="drawer-manage-users-wrap" class="hidden pt-3 mt-3 border-t t-border">
-          <button type="button" onclick="toggleDrawer(false);openManageUsersModal();"
-            class="w-full flex items-center gap-3.5 px-3.5 py-3 rounded-xl text-left transition-colors t-owner-nav-btn">
-            <i data-lucide="users" class="w-5 h-5 shrink-0"></i>
-            <div class="min-w-0">
-              <div class="text-sm font-semibold tracking-tight truncate">Kelola User</div>
-              <div class="text-xs truncate opacity-80">Upload CSV / Paste NIP (Owner)</div>
-            </div>
-          </button>
-        </div>
-      </div>
-      <div class="px-4 py-3.5 border-t t-border space-y-3">
-        <div class="p-3 rounded-xl t-surface-sub space-y-1">
-          <div class="flex items-center justify-between gap-2">
-            <span id="drawer-user-nama" class="text-xs font-bold t-text truncate">-</span>
-            <span id="drawer-owner-badge" class="hidden items-center gap-1 px-2 py-0.5 text-[10px] font-bold rounded-full bg-gradient-to-r from-amber-500 to-indigo-600 text-white border border-amber-300/60 shadow-sm shrink-0">
-              <i data-lucide="crown" class="w-3 h-3 text-amber-200"></i>
-              <span>OWNER</span>
-            </span>
-          </div>
-          <div id="drawer-user-meta" class="text-[11px] t-muted font-mono-tabular">-</div>
-        </div>
-        <button type="button" onclick="logoutUser()"
-          class="w-full inline-flex items-center justify-center gap-2 px-3.5 py-2.5 text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white rounded-lg transition-colors">
-          <i data-lucide="log-out" class="w-4 h-4"></i>
-          <span>Keluar / Logout</span>
-        </button>
       </div>
     </aside>
   </div>
 
   <!-- MAIN WORKSPACE -->
-  <main id="app-main" class="hidden relative z-10 w-full px-4 sm:px-6 lg:px-8 py-6">
-    <div id="toast-banner" class="hidden fixed bottom-4 right-4 z-50 max-w-sm px-4 py-3 rounded-xl text-xs font-semibold glass-modal-panel border t-border"></div>
+  <main id="app-main" class="hidden relative z-10 w-full px-4 sm:px-6 lg:px-8 pt-6 pb-28 lg:py-6">
+    <div id="toast-banner" class="hidden fixed bottom-20 lg:bottom-4 right-4 z-50 max-w-sm px-4 py-3 rounded-xl text-xs font-semibold glass-modal-panel border t-border"></div>
     <div id="loading-overlay" role="status" aria-label="Memuat tampilan..." class="space-y-6">
       <section class="glass-card rounded-xl p-5 sm:p-6 space-y-2.5">
         <div class="h-4 w-44 skeleton-shimmer"></div>
@@ -1008,6 +998,204 @@
     </div>
     <div id="app-content" class="hidden space-y-6"></div>
   </main>
+  </div>
+
+  <!-- MOBILE BOTTOM NAVIGATION (Dashboard | Input | Saya) -->
+  <div id="mobile-nav-backdrop" onclick="closeMobileBottomMenu()" class="hidden fixed inset-0 z-30 lg:hidden"></div>
+  <nav id="mobile-bottom-nav" aria-label="Navigasi bawah mobile" class="hidden lg:hidden fixed bottom-0 inset-x-0 z-40 glass-header border-t t-border pb-[env(safe-area-inset-bottom)]">
+    <div id="mobile-dashboard-popover" class="hidden absolute bottom-full mb-2 left-3 w-52 glass-modal-panel rounded-2xl border t-border p-2 space-y-1 shadow-xl"></div>
+    <div class="grid grid-cols-3 h-16 items-center px-2">
+      <button id="mobile-nav-btn-dashboard" type="button" onclick="toggleMobileBottomMenu('dashboard')" aria-expanded="false"
+        class="flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl transition-colors t-muted">
+        <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+        <span class="text-[11px] leading-none">Dashboard</span>
+      </button>
+      <div class="flex flex-col items-center justify-center -mt-6">
+        <button id="mobile-nav-btn-input" type="button" onclick="closeMobileBottomMenu();toggleInputBottomSheet();" aria-label="Input Data Baru"
+          class="w-14 h-14 rounded-full border-4 border-white/95 dark:border-slate-900 shadow-lg flex flex-col items-center justify-center transition-transform active:scale-95 bg-sky-700 hover:bg-sky-800 text-white">
+          <i data-lucide="plus" class="w-6 h-6 stroke-[2.5] leading-none"></i>
+          <span class="text-[9px] font-bold leading-none tracking-tight mt-0.5">Input</span>
+        </button>
+      </div>
+      <button id="mobile-nav-btn-saya" type="button" onclick="closeMobileBottomMenu();selectMenu('SAYA');"
+        class="flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl transition-colors t-accent font-semibold">
+        <span id="mobile-nav-saya-avatar" class="w-6 h-6 rounded-full overflow-hidden border t-border block"></span>
+        <span class="text-[11px] leading-none">Saya</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- SLIDE-UP (MOBILE) / SLIDE-FROM-LEFT (DESKTOP) INPUT PANEL -->
+  <div id="input-bottom-sheet" onclick="if(event.target===this)closeInputBottomSheet();" role="dialog" aria-modal="true" aria-label="Pilih Modul Input"
+    class="hidden fixed inset-x-0 top-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] lg:inset-y-0 lg:left-64 lg:right-0 lg:bottom-0 z-[35] lg:z-50 items-end justify-center lg:items-stretch lg:justify-start overflow-hidden bg-slate-950/55 backdrop-blur-[2px]">
+    <div class="bottom-sheet-enter w-full max-w-xl lg:max-w-sm lg:w-96 lg:h-full glass-modal-panel rounded-t-3xl lg:rounded-none lg:rounded-r-2xl border-t border-x lg:border-t-0 lg:border-l-0 lg:border-r t-border shadow-2xl pb-8 lg:pb-4 overflow-hidden flex flex-col">
+      <div class="flex justify-center pt-3 pb-1 lg:hidden"><div class="w-10 h-1 rounded-full bg-slate-400/45"></div></div>
+      <div class="px-5 py-3 lg:py-4 flex items-center justify-between border-b t-border shrink-0">
+        <div>
+          <h2 class="text-base font-bold font-display t-text">Pilih Modul Input</h2>
+          <p class="text-xs t-muted mt-0.5">Pilih formulir pemeriksaan atau pelaporan baru</p>
+        </div>
+        <button type="button" onclick="closeInputBottomSheet()" aria-label="Tutup panel input" class="p-2 rounded-xl t-muted hover:t-text transition-colors">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="input-bottom-sheet-list" class="p-4 space-y-2.5 max-h-[calc(100dvh-10.5rem-env(safe-area-inset-bottom))] lg:max-h-none lg:flex-1 overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <!-- MODAL EDIT PROFIL (FOTO PROFIL + FOTO SAMPUL KHUSUS OWNER) -->
+  <div id="avatar-picker-modal" onclick="if(event.target===this)closeAvatarPickerModal();" role="dialog" aria-modal="true" aria-label="Edit Profil"
+    class="hidden fixed inset-0 z-50 items-center justify-center p-4 bg-slate-950/55 backdrop-blur-[2px]">
+    <div class="w-full max-w-md max-h-[90vh] flex flex-col glass-modal-panel rounded-2xl border t-border overflow-hidden shadow-2xl">
+      <div class="px-5 py-4 border-b t-border flex items-center justify-between shrink-0">
+        <div>
+          <h2 class="text-base font-bold font-display t-text">Edit Profil</h2>
+        </div>
+        <button type="button" onclick="closeAvatarPickerModal()" aria-label="Tutup Edit Profil" class="p-1.5 rounded-lg t-muted hover:t-text">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-5 overflow-y-auto">
+        <!-- Bagian 1: Foto Profil (Semua User) -->
+        <div class="space-y-3">
+          <div class="text-[11px] font-bold uppercase tracking-wider t-muted">Foto Profil</div>
+          <div class="flex items-center gap-3.5 p-3 rounded-2xl border t-border t-surface-sub">
+            <div id="avatar-picker-preview" class="w-14 h-14 rounded-full overflow-hidden border-2 border-white shadow shrink-0"></div>
+            <div class="flex-1 min-w-0 space-y-1.5">
+              <label id="avatar-gallery-label" class="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold t-btn-primary cursor-pointer transition-opacity">
+                <i data-lucide="camera" class="w-4 h-4 shrink-0"></i>
+                <span id="avatar-gallery-btn-text">Pilih Foto Profil dari Galeri</span>
+                <input id="avatar-gallery-input" type="file" accept="image/*" onchange="handleGalleryAvatarChangeGas(this)" class="hidden" />
+              </label>
+              <p id="avatar-gallery-hint" class="hidden text-[11px] t-muted leading-snug"></p>
+            </div>
+          </div>
+          <p id="avatar-upload-error" class="hidden text-xs t-danger font-medium"></p>
+          <div id="avatar-picker-grid" class="grid grid-cols-2 gap-3.5 pt-1"></div>
+        </div>
+
+        <!-- Bagian 2: Foto Sampul Profil (KHUSUS OWNER) -->
+        <div id="cover-photo-section" class="hidden space-y-3 pt-4 border-t t-border">
+          <div class="flex items-center justify-between gap-2">
+            <div class="text-[11px] font-bold uppercase tracking-wider t-muted">Foto Sampul Profil</div>
+            <span class="px-2 py-0.5 text-[10px] font-bold rounded-full t-owner-badge shrink-0">OWNER</span>
+          </div>
+          <div id="cover-picker-preview" class="hidden relative h-24 rounded-2xl overflow-hidden border t-border shadow-inner bg-slate-900">
+            <div class="absolute inset-0 bg-gradient-to-t from-slate-900/75 via-slate-900/35 to-slate-900/15"></div>
+            <div class="relative z-10 h-full px-3.5 pb-2.5 flex items-end justify-between text-white text-xs font-semibold">
+              <span id="cover-preview-name" class="truncate">-</span>
+              <span class="text-[10px] text-white/85">Pratinjau</span>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <label id="cover-gallery-label" class="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold t-btn-primary cursor-pointer transition-opacity">
+              <i data-lucide="image-plus" class="w-4 h-4 shrink-0"></i>
+              <span id="cover-gallery-btn-text">Pilih Foto Sampul dari Galeri</span>
+              <input id="cover-gallery-input" type="file" accept="image/*" onchange="handleGalleryCoverChangeGas(this)" class="hidden" />
+            </label>
+            <button id="btn-remove-cover" type="button" onclick="handleRemoveCoverPhotoGas()"
+              class="hidden items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white transition-colors">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5 shrink-0"></i>
+              <span>Hapus Foto Sampul</span>
+            </button>
+          </div>
+          <p id="cover-upload-error" class="hidden text-xs t-danger font-medium"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DETAIL PENCAPAIAN SAYA -->
+  <div id="saya-detail-modal" onclick="if(event.target===this)closeSayaDetailModal();" role="dialog" aria-modal="true" aria-label="Detail Pencapaian"
+    class="hidden fixed inset-0 z-50 items-center justify-center p-4 bg-slate-950/55 backdrop-blur-[2px]">
+    <div class="w-full max-w-2xl max-h-[85vh] glass-modal-panel rounded-2xl border t-border overflow-hidden shadow-2xl flex flex-col">
+      <div class="px-5 py-4 border-b t-border flex items-center justify-between gap-3 shrink-0">
+        <div class="min-w-0">
+          <h2 id="saya-detail-title" class="text-base font-bold font-display t-text truncate">Detail Pencapaian</h2>
+          <p id="saya-detail-subtitle" class="text-xs t-muted mt-0.5 font-mono-tabular">-</p>
+        </div>
+        <button type="button" onclick="closeSayaDetailModal()" aria-label="Tutup detail" class="p-1.5 rounded-lg t-muted hover:t-text shrink-0">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="px-5 py-3 border-b t-border shrink-0">
+        <div class="relative flex items-center">
+          <i data-lucide="search" class="w-4 h-4 t-muted absolute left-3 pointer-events-none"></i>
+          <input id="saya-detail-search" type="text" oninput="renderSayaDetailList()" placeholder="Cari kode toko, nama toko, atau ID..."
+            class="w-full pl-9 pr-3 py-2 text-xs glass-input rounded-xl" />
+        </div>
+      </div>
+      <div id="saya-detail-list" class="p-4 overflow-y-auto flex-1 space-y-2.5"></div>
+    </div>
+  </div>
+
+  <!-- MODAL PILIH LAPORAN UNTUK DIEDIT -->
+  <div id="saya-edit-picker-modal" onclick="if(event.target===this)closeSayaEditPickerModal();" role="dialog" aria-modal="true" aria-label="Pilih Laporan untuk Diedit"
+    class="hidden fixed inset-0 z-50 items-center justify-center p-4 bg-slate-950/55 backdrop-blur-[2px]">
+    <div class="w-full max-w-2xl max-h-[85vh] glass-modal-panel rounded-2xl border t-border overflow-hidden shadow-2xl flex flex-col">
+      <div class="px-5 py-4 border-b t-border flex items-center justify-between gap-3 shrink-0">
+        <div>
+          <h2 id="saya-edit-picker-title" class="text-base font-bold font-display t-text">Edit Laporan</h2>
+          <p id="saya-edit-picker-subtitle" class="text-xs t-muted mt-0.5 font-mono-tabular">-</p>
+        </div>
+        <button type="button" onclick="closeSayaEditPickerModal()" aria-label="Tutup daftar laporan" class="p-1.5 rounded-lg t-muted hover:t-text">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="px-5 py-3 border-b t-border shrink-0">
+        <div class="relative flex items-center">
+          <i data-lucide="search" class="w-4 h-4 t-muted absolute left-3 pointer-events-none"></i>
+          <input id="saya-edit-picker-search" type="text" oninput="renderSayaEditPickerList()" placeholder="Cari kode toko, nama toko, PIC, atau ID..."
+            class="w-full pl-9 pr-3 py-2 text-xs glass-input rounded-xl" />
+        </div>
+      </div>
+      <div id="saya-edit-picker-list" class="p-4 overflow-y-auto flex-1 space-y-2.5"></div>
+    </div>
+  </div>
+
+  <!-- MODAL BERI MASUKAN (USER) -->
+  <div id="saya-feedback-modal" onclick="if(event.target===this)closeFeedbackModal();" role="dialog" aria-modal="true" aria-label="Beri Masukan untuk Owner"
+    class="hidden fixed inset-0 z-50 items-center justify-center p-4 bg-slate-950/55 backdrop-blur-[2px]">
+    <div class="w-full max-w-lg max-h-[85vh] glass-modal-panel rounded-2xl border t-border overflow-hidden shadow-2xl flex flex-col">
+      <div class="px-5 py-4 border-b t-border flex items-center justify-between shrink-0">
+        <h2 class="text-base font-bold font-display t-text">Beri Masukan</h2>
+        <button type="button" onclick="closeFeedbackModal()" aria-label="Tutup modal masukan" class="p-1.5 rounded-lg t-muted hover:t-text">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-5 overflow-y-auto space-y-5 flex-1">
+        <div class="space-y-2.5">
+          <textarea id="saya-feedback-input" rows="4" placeholder="Tulis saran, kendala, atau masukan Anda untuk Owner..."
+            class="w-full px-3.5 py-2.5 text-sm glass-input rounded-xl resize-none"></textarea>
+          <button type="button" onclick="submitFeedbackGas()"
+            class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold t-btn-primary rounded-xl">
+            <i data-lucide="send" class="w-4 h-4"></i>
+            <span>Kirim Masukan</span>
+          </button>
+        </div>
+        <div class="space-y-2.5 pt-3 border-t t-border">
+          <div class="text-xs font-bold uppercase tracking-wider t-muted">Riwayat Masukan Anda</div>
+          <div id="saya-feedback-history" class="space-y-2.5"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PESAN MASUKAN (KHUSUS OWNER) -->
+  <div id="owner-inbox-modal" onclick="if(event.target===this)closeOwnerInboxModal();" role="dialog" aria-modal="true" aria-label="Pesan Masukan User"
+    class="hidden fixed inset-0 z-50 items-center justify-center p-4 bg-slate-950/55 backdrop-blur-[2px]">
+    <div class="w-full max-w-2xl max-h-[85vh] glass-modal-panel rounded-2xl border t-border overflow-hidden shadow-2xl flex flex-col">
+      <div class="px-5 py-4 border-b t-border flex items-center justify-between shrink-0">
+        <div>
+          <h2 class="text-base font-bold font-display t-text">Pesan Masukan User</h2>
+          <p id="owner-inbox-subtitle" class="text-xs t-muted mt-0.5 font-mono-tabular">-</p>
+        </div>
+        <button type="button" onclick="closeOwnerInboxModal()" aria-label="Tutup pesan" class="p-1.5 rounded-lg t-muted hover:t-text">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="owner-inbox-list" class="p-4 overflow-y-auto flex-1 space-y-3"></div>
+    </div>
   </div>
 
   <!-- MODAL KONFIRMASI HAPUS (KHUSUS OWNER) -->
@@ -1585,14 +1773,23 @@
   const AUTH_SESSION_KEY = 'ic_support_auth_session_v1';
   const THEME_STORAGE_KEY = 'theme';
   const LEGACY_THEME_STORAGE_KEY = 'ic_support_theme_v1';
+  const THEME_USER_PREFIX = 'ic_support_theme_user_';
+  const FEEDBACK_STORAGE_KEY = 'ic_support_feedback_messages_v1';
   const OWNER_NIP = '2015417972';
   const PAGE_SIZE = 25;
 
   const state = {
-    activeMenu: 'HOME',
+    activeMenu: 'SAYA',
+    sayaMenuClicked: false,
+    inputSheetOpen: false,
+    sayaEditReportExpanded: false,
+    sayaEditPickerMod: null,
+    sayaDetailKey: null,
+    feedbackMessages: [],
     dashboardExpanded: false,
     themeExpanded: false,
-    theme: 'samudra',
+    theme: 'light',
+    avatarId: 'male-1',
     session: null,
     isOwner: false,
     isSyncing: false,
@@ -2105,10 +2302,464 @@
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
+  const AVATAR_OPTIONS_GAS = [
+    { id: 'male', label: 'Laki-laki', gender: 'Laki-laki' },
+    { id: 'female', label: 'Perempuan', gender: 'Perempuan' }
+  ];
+
+  function isCustomPhotoAvatarGas(value) {
+    return typeof value === 'string' && value.indexOf('data:image/') === 0;
+  }
+
+  function normalizeAvatarValueGas(raw) {
+    if (!raw) return 'male';
+    if (isCustomPhotoAvatarGas(raw)) return raw;
+    if (raw === 'female' || String(raw).indexOf('female-') === 0) return 'female';
+    if (raw === 'male' || String(raw).indexOf('male-') === 0) return 'male';
+    return 'male';
+  }
+
+  function getAvatarSvgGas(avatarId) {
+    if (isCustomPhotoAvatarGas(avatarId)) {
+      return '<img src="' + esc(avatarId) + '" alt="Foto profil" class="w-full h-full object-cover object-center select-none" draggable="false" />';
+    }
+    const normalized = normalizeAvatarValueGas(avatarId);
+    if (normalized === 'female') {
+      return '<svg viewBox="0 0 80 80" class="w-full h-full" aria-hidden="true"><rect width="80" height="80" fill="#fce7f3"/><path d="M21 38c0-14 8.5-24 19-24s19 10 19 24v20H21V38z" fill="#5b211a"/><path d="M16 80c2-18 12-26 24-26s22 8 24 26z" fill="#0369a1"/><path d="M33 54h14l-7 12z" fill="#ffffff"/><rect x="33" y="45" width="14" height="12" rx="6" fill="#f2cbb0"/><circle cx="40" cy="34.5" r="13.5" fill="#f8d5bc"/><path d="M26 32c2-8 8-13 15-13 6 0 11 4 13 13-5-5-9-7-14-7-6 0-10 2-14 7z" fill="#5b211a"/><circle cx="34.5" cy="34" r="1.6" fill="#1e293b"/><circle cx="45.5" cy="34" r="1.6" fill="#1e293b"/><circle cx="31.5" cy="38" r="1.8" fill="#fda4af" opacity="0.55"/><circle cx="48.5" cy="38" r="1.8" fill="#fda4af" opacity="0.55"/><path d="M36 41c2.5 2 5.5 2 8 0" fill="none" stroke="#be4d5b" stroke-width="1.8" stroke-linecap="round"/></svg>';
+    }
+    return '<svg viewBox="0 0 80 80" class="w-full h-full" aria-hidden="true"><rect width="80" height="80" fill="#e0f2fe"/><path d="M16 80c2-18 12-26 24-26s22 8 24 26z" fill="#0369a1"/><path d="M33 54h14l-7 14z" fill="#f8fafc"/><path d="M38.5 58h3l1.5 14-3 4-3-4z" fill="#0f172a"/><rect x="33" y="45" width="14" height="12" rx="6" fill="#f0c19d"/><circle cx="40" cy="34" r="15" fill="#f5cca9"/><path d="M24.5 31c0-11 7-17.5 15.5-17.5S55.5 20 55.5 31c-4-6-9-9-15.5-9s-11.5 3-15.5 9z" fill="#1e293b"/><circle cx="34" cy="33.5" r="1.8" fill="#0f172a"/><circle cx="46" cy="33.5" r="1.8" fill="#0f172a"/><path d="M35 41c3 2.3 7 2.3 10 0" fill="none" stroke="#925638" stroke-width="1.8" stroke-linecap="round"/></svg>';
+  }
+
+  function getAvatarStorageKeyGas(nik) {
+    return 'ic_support_avatar_' + String(nik || 'DEFAULT').trim().toUpperCase();
+  }
+
+  function loadSavedAvatarGas(nik) {
+    try {
+      const raw = localStorage.getItem(getAvatarStorageKeyGas(nik));
+      return normalizeAvatarValueGas(raw);
+    } catch (e) {}
+    return 'male';
+  }
+
+  function selectUserAvatar(avatarId) {
+    const normalized = normalizeAvatarValueGas(avatarId);
+    state.avatarId = normalized;
+    if (state.session && state.session.nip) {
+      try { localStorage.setItem(getAvatarStorageKeyGas(state.session.nip), normalized); } catch (e) {}
+    }
+    closeAvatarPickerModal();
+    renderDrawerNav();
+    renderMobileBottomNav();
+    if (state.activeMenu === 'SAYA') render();
+    showToast(isCustomPhotoAvatarGas(normalized) ? 'Foto profil dari galeri berhasil disimpan.' : 'Karakter profil berhasil diperbarui.', false);
+  }
+
+  function handleGalleryAvatarChangeGas(inputEl) {
+    const file = inputEl && inputEl.files ? inputEl.files[0] : null;
+    if (inputEl) inputEl.value = '';
+    if (!file) return;
+    const errEl = document.getElementById('avatar-upload-error');
+    const lblEl = document.getElementById('avatar-gallery-label');
+    const txtEl = document.getElementById('avatar-gallery-btn-text');
+    const showErr = function(msg) {
+      if (errEl) { errEl.textContent = msg; errEl.classList.remove('hidden'); }
+      if (lblEl) lblEl.classList.remove('opacity-70', 'pointer-events-none');
+      if (txtEl) txtEl.textContent = 'Pilih Foto dari Galeri';
+    };
+    if (errEl) { errEl.textContent = ''; errEl.classList.add('hidden'); }
+    if (file.type && file.type.indexOf('image/') !== 0) {
+      showErr('Pilih file gambar yang valid (JPG, PNG, WebP, dll).');
+      return;
+    }
+    if (lblEl) lblEl.classList.add('opacity-70', 'pointer-events-none');
+    if (txtEl) txtEl.textContent = 'Memproses Foto...';
+    const reader = new FileReader();
+    reader.onerror = function() { showErr('Gagal membaca file foto.'); };
+    reader.onload = function() {
+      const result = typeof reader.result === 'string' ? reader.result : '';
+      if (!result) { showErr('Isi file foto tidak valid.'); return; }
+      const img = new Image();
+      img.onerror = function() { showErr('Gambar tidak dapat dimuat.'); };
+      img.onload = function() {
+        try {
+          const width = img.naturalWidth || img.width;
+          const height = img.naturalHeight || img.height;
+          if (!width || !height) { showErr('Dimensi gambar tidak valid.'); return; }
+          const size = 200;
+          const minSide = Math.min(width, height);
+          const sx = (width - minSide) / 2;
+          const sy = (height - minSide) / 2;
+          const canvas = document.createElement('canvas');
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) { showErr('Canvas tidak didukung pada browser ini.'); return; }
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, size, size);
+          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
+          if (lblEl) lblEl.classList.remove('opacity-70', 'pointer-events-none');
+          if (txtEl) txtEl.textContent = 'Pilih Foto Profil dari Galeri';
+          selectUserAvatar(dataUrl);
+        } catch (err) {
+          showErr('Gagal memproses dan memperkecil foto.');
+        }
+      };
+      img.src = result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  var PROFILE_COVER_KEY = 'ic_profile_cover';
+
+  function isRealOwnerSessionGas() {
+    return Boolean(state.isOwner && state.session && String(state.session.nip || '').trim() === OWNER_NIP);
+  }
+
+  function loadProfileCoverGas() {
+    try {
+      var raw = localStorage.getItem(PROFILE_COVER_KEY);
+      if (raw && raw.indexOf('data:image/') === 0) return raw;
+    } catch (e) {}
+    return '';
+  }
+
+  function saveProfileCoverGas(dataUrl) {
+    try {
+      if (dataUrl && dataUrl.indexOf('data:image/') === 0) {
+        localStorage.setItem(PROFILE_COVER_KEY, dataUrl);
+      }
+    } catch (e) {}
+  }
+
+  function removeProfileCoverGas() {
+    try {
+      localStorage.removeItem(PROFILE_COVER_KEY);
+    } catch (e) {}
+  }
+
+  function syncCoverSectionModalGas() {
+    var sec = document.getElementById('cover-photo-section');
+    if (!sec) return;
+    if (!isRealOwnerSessionGas()) {
+      sec.classList.add('hidden');
+      return;
+    }
+    sec.classList.remove('hidden');
+    var errEl = document.getElementById('cover-upload-error');
+    if (errEl) { errEl.textContent = ''; errEl.classList.add('hidden'); }
+    var cover = loadProfileCoverGas();
+    var previewEl = document.getElementById('cover-picker-preview');
+    var nameEl = document.getElementById('cover-preview-name');
+    var removeBtn = document.getElementById('btn-remove-cover');
+    if (nameEl && state.session) nameEl.textContent = state.session.nama || state.session.pic || 'OWNER';
+    if (cover) {
+      if (previewEl) {
+        previewEl.style.backgroundImage = 'url(' + cover + ')';
+        previewEl.style.backgroundSize = 'cover';
+        previewEl.style.backgroundPosition = 'center';
+        previewEl.classList.remove('hidden');
+      }
+      if (removeBtn) {
+        removeBtn.classList.remove('hidden');
+        removeBtn.classList.add('inline-flex');
+      }
+    } else {
+      if (previewEl) {
+        previewEl.style.backgroundImage = '';
+        previewEl.classList.add('hidden');
+      }
+      if (removeBtn) {
+        removeBtn.classList.add('hidden');
+        removeBtn.classList.remove('inline-flex');
+      }
+    }
+  }
+
+  function handleGalleryCoverChangeGas(inputEl) {
+    if (!isRealOwnerSessionGas()) return;
+    var file = inputEl && inputEl.files ? inputEl.files[0] : null;
+    if (inputEl) inputEl.value = '';
+    if (!file) return;
+    var errEl = document.getElementById('cover-upload-error');
+    var lblEl = document.getElementById('cover-gallery-label');
+    var txtEl = document.getElementById('cover-gallery-btn-text');
+    var showErr = function(msg) {
+      if (errEl) { errEl.textContent = msg; errEl.classList.remove('hidden'); }
+      if (lblEl) lblEl.classList.remove('opacity-70', 'pointer-events-none');
+      if (txtEl) txtEl.textContent = 'Pilih Foto Sampul dari Galeri';
+    };
+    if (errEl) { errEl.textContent = ''; errEl.classList.add('hidden'); }
+    if (file.type && file.type.indexOf('image/') !== 0) {
+      showErr('Pilih file gambar yang valid (JPG, PNG, WebP, dll).');
+      return;
+    }
+    if (lblEl) lblEl.classList.add('opacity-70', 'pointer-events-none');
+    if (txtEl) txtEl.textContent = 'Mengompres Sampul...';
+    var reader = new FileReader();
+    reader.onerror = function() { showErr('Gagal membaca file foto sampul.'); };
+    reader.onload = function() {
+      var result = typeof reader.result === 'string' ? reader.result : '';
+      if (!result) { showErr('Isi file foto sampul tidak valid.'); return; }
+      var img = new Image();
+      img.onerror = function() { showErr('Gambar sampul tidak dapat dimuat.'); };
+      img.onload = function() {
+        try {
+          var origW = img.naturalWidth || img.width;
+          var origH = img.naturalHeight || img.height;
+          if (!origW || !origH) { showErr('Dimensi gambar sampul tidak valid.'); return; }
+          var maxW = 600;
+          var targetW = origW > maxW ? maxW : origW;
+          var targetH = Math.max(1, Math.round((origH / origW) * targetW));
+          var canvas = document.createElement('canvas');
+          canvas.width = targetW;
+          canvas.height = targetH;
+          var ctx = canvas.getContext('2d');
+          if (!ctx) { showErr('Canvas tidak didukung pada browser ini.'); return; }
+          ctx.fillStyle = '#0f172a';
+          ctx.fillRect(0, 0, targetW, targetH);
+          ctx.drawImage(img, 0, 0, origW, origH, 0, 0, targetW, targetH);
+          var dataUrl = canvas.toDataURL('image/jpeg', 0.75);
+          saveProfileCoverGas(dataUrl);
+          if (lblEl) lblEl.classList.remove('opacity-70', 'pointer-events-none');
+          if (txtEl) txtEl.textContent = 'Pilih Foto Sampul dari Galeri';
+          syncCoverSectionModalGas();
+          if (state.activeMenu === 'SAYA') render();
+          showToast('Foto sampul profil berhasil diperbarui.', false);
+        } catch (err) {
+          showErr('Gagal memproses dan mengompres foto sampul.');
+        }
+      };
+      img.src = result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function handleRemoveCoverPhotoGas() {
+    if (!isRealOwnerSessionGas()) return;
+    removeProfileCoverGas();
+    syncCoverSectionModalGas();
+    if (state.activeMenu === 'SAYA') render();
+    showToast('Foto sampul profil berhasil dihapus.', false);
+  }
+
+  function openAvatarPickerModal() {
+    const errEl = document.getElementById('avatar-upload-error');
+    if (errEl) { errEl.textContent = ''; errEl.classList.add('hidden'); }
+    const hasCustom = isCustomPhotoAvatarGas(state.avatarId);
+    const activeNorm = normalizeAvatarValueGas(state.avatarId);
+    const previewEl = document.getElementById('avatar-picker-preview');
+    if (previewEl) previewEl.innerHTML = getAvatarSvgGas(state.avatarId);
+    const hintEl = document.getElementById('avatar-gallery-hint');
+    if (hintEl) {
+      if (hasCustom) {
+        hintEl.textContent = 'Foto galeri sedang aktif. Pilih ulang untuk mengganti.';
+        hintEl.classList.remove('hidden');
+      } else {
+        hintEl.textContent = '';
+        hintEl.classList.add('hidden');
+      }
+    }
+    const grid = document.getElementById('avatar-picker-grid');
+    if (grid) {
+      grid.innerHTML = AVATAR_OPTIONS_GAS.map(function(opt) {
+        const selected = !hasCustom && activeNorm === opt.id;
+        return '<button type="button" onclick="selectUserAvatar(\'' + opt.id + '\')" class="relative rounded-2xl p-3.5 border text-center transition-all ' +
+          (selected ? 'border-sky-600 ring-2 ring-sky-500/35 t-subnav-active' : 't-border t-ghost-btn') + '">' +
+          '<div class="w-16 h-16 mx-auto rounded-full overflow-hidden border-2 border-white shadow">' + getAvatarSvgGas(opt.id) + '</div>' +
+          '<div class="text-xs font-bold t-text mt-2.5 truncate">' + esc(opt.gender) + '</div>' +
+          (selected ? '<span class="absolute top-2 right-2 w-5 h-5 rounded-full bg-sky-600 text-white flex items-center justify-center"><i data-lucide="check" class="w-3 h-3"></i></span>' : '') +
+          '</button>';
+      }).join('');
+    }
+    syncCoverSectionModalGas();
+    const modal = document.getElementById('avatar-picker-modal');
+    if (modal) { modal.classList.remove('hidden'); modal.classList.add('flex'); }
+    safeCreateIcons();
+  }
+
+  function closeAvatarPickerModal() {
+    const modal = document.getElementById('avatar-picker-modal');
+    if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
+  }
+
+  function getInputFabColorClassGas(themeKey) {
+    if (themeKey === 'lembut') return 'bg-teal-600 hover:bg-teal-700 text-white shadow-teal-600/35';
+    if (themeKey === 'samudra') return 'bg-sky-700 hover:bg-sky-800 text-white shadow-sky-700/35';
+    return 'bg-blue-600 hover:bg-blue-700 text-white shadow-blue-600/35';
+  }
+
+  function openInputBottomSheet() {
+    const listEl = document.getElementById('input-bottom-sheet-list');
+    const totalMaster = state.daftarToko.length;
+    const mods = [
+      { id: 'DVR', title: 'SOP DVR', icon: 'shield-alert', count: countUniqueStoresGas(state.dvr) },
+      { id: 'BRANKAS', title: 'SO Brankas', icon: 'vault', count: countUniqueStoresGas(state.brankas) },
+      { id: 'NBR', title: 'Barang Rusak (NBR)', icon: 'package-x', count: countUniqueStoresGas(state.nbr) },
+      { id: 'AKTIVA', title: 'SO Aktiva', icon: 'clipboard-check', count: countUniqueStoresGas(state.aktiva) },
+      { id: 'LHP', title: 'Input LHP', icon: 'file-text', count: countUniqueStoresGas(state.lhp) }
+    ];
+    if (listEl) {
+      listEl.innerHTML = mods.map(function(m) {
+        return '<button type="button" onclick="closeInputBottomSheet();openFormModal(\'' + m.id + '\', null);" class="w-full glass-card glass-card-hover rounded-2xl p-3.5 flex items-center justify-between gap-3 text-left transition-all">' +
+          '<div class="flex items-center gap-3 min-w-0">' +
+          '<div class="w-11 h-11 rounded-xl t-badge-soft flex items-center justify-center shrink-0"><i data-lucide="' + m.icon + '" class="w-5 h-5"></i></div>' +
+          '<div class="min-w-0"><div class="text-sm font-bold font-display t-text truncate">' + esc(m.title) + '</div>' +
+          '<div class="text-xs font-mono-tabular t-muted mt-0.5"><strong class="t-text font-semibold">' + m.count + '</strong> / ' + totalMaster + ' Toko</div></div></div>' +
+          '<div class="flex items-center gap-2 shrink-0"><span class="px-2 py-0.5 rounded-md t-badge-soft text-xs font-bold font-mono-tabular">' + pct(m.count, totalMaster) + '</span>' +
+          '<i data-lucide="chevron-right" class="w-4 h-4 t-muted"></i></div></button>';
+      }).join('');
+    }
+    const sheet = document.getElementById('input-bottom-sheet');
+    if (sheet) { sheet.classList.remove('hidden'); sheet.classList.add('flex'); }
+    state.inputSheetOpen = true;
+    renderDrawerNav();
+    safeCreateIcons();
+  }
+
+  function toggleInputBottomSheet() {
+    if (state.inputSheetOpen) closeInputBottomSheet();
+    else openInputBottomSheet();
+  }
+
+  function closeInputBottomSheet() {
+    const sheet = document.getElementById('input-bottom-sheet');
+    if (sheet) { sheet.classList.add('hidden'); sheet.classList.remove('flex'); }
+    if (state.inputSheetOpen) {
+      state.inputSheetOpen = false;
+      renderDrawerNav();
+    }
+  }
+
+  function handleSayaRefreshMaster() {
+    if (state.isOwner) handleRefreshMasterCache();
+    else loadAllData(true);
+  }
+
   function toggleDrawer(show) {
     const el = document.getElementById('nav-drawer');
-    el.classList.toggle('hidden', !show);
+    if (el && window.innerWidth < 1024) {
+      el.classList.add('hidden');
+    }
+    if (!show) closeMobileBottomMenu();
     if (show) renderDrawerNav();
+  }
+
+  function closeMobileBottomMenu() {
+    state.mobileOpenMenu = null;
+    const backdrop = document.getElementById('mobile-nav-backdrop');
+    const dashPop = document.getElementById('mobile-dashboard-popover');
+    const dashBtn = document.getElementById('mobile-nav-btn-dashboard');
+    if (backdrop) backdrop.classList.add('hidden');
+    if (dashPop) dashPop.classList.add('hidden');
+    if (dashBtn) dashBtn.setAttribute('aria-expanded', 'false');
+    renderMobileBottomNav();
+  }
+
+  function toggleMobileBottomMenu(which) {
+    if (which !== 'dashboard') return;
+    closeInputBottomSheet();
+    const next = state.mobileOpenMenu === 'dashboard' ? null : 'dashboard';
+    state.mobileOpenMenu = next;
+    const backdrop = document.getElementById('mobile-nav-backdrop');
+    const dashPop = document.getElementById('mobile-dashboard-popover');
+    const dashBtn = document.getElementById('mobile-nav-btn-dashboard');
+    if (backdrop) backdrop.classList.toggle('hidden', !next);
+    if (dashPop) dashPop.classList.toggle('hidden', next !== 'dashboard');
+    if (dashBtn) dashBtn.setAttribute('aria-expanded', next === 'dashboard' ? 'true' : 'false');
+    renderMobileBottomNav();
+    safeCreateIcons();
+  }
+
+  function renderMobileBottomNav() {
+    const dashPop = document.getElementById('mobile-dashboard-popover');
+    const dashBtn = document.getElementById('mobile-nav-btn-dashboard');
+    const inputBtn = document.getElementById('mobile-nav-btn-input');
+    const sayaBtn = document.getElementById('mobile-nav-btn-saya');
+    const sayaAvatarEl = document.getElementById('mobile-nav-saya-avatar');
+    const isSaya = state.activeMenu === 'SAYA' || state.activeMenu === 'HOME';
+    const isDashActive = !isSaya;
+
+    if (dashBtn) {
+      dashBtn.className = 'flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl transition-colors ' +
+        ((state.mobileOpenMenu === 'dashboard' || isDashActive) ? 't-accent font-semibold' : 't-muted');
+    }
+    if (inputBtn) {
+      inputBtn.className = 'w-14 h-14 rounded-full border-4 border-white/95 dark:border-slate-900 shadow-lg flex flex-col items-center justify-center transition-transform active:scale-95 ' +
+        getInputFabColorClassGas(state.theme);
+    }
+    if (sayaBtn) {
+      sayaBtn.className = 'flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl transition-colors ' +
+        (isSaya ? 't-accent font-semibold' : 't-muted');
+    }
+    if (sayaAvatarEl) {
+      sayaAvatarEl.className = 'w-6 h-6 rounded-full overflow-hidden border block ' +
+        (isSaya ? 'border-sky-600 ring-2 ring-sky-500/30' : 't-border');
+      sayaAvatarEl.innerHTML = getAvatarSvgGas(state.avatarId);
+    }
+
+    if (dashPop) {
+      const subMenus = [
+        { id: 'DVR', label: 'DVR', icon: 'shield-alert' },
+        { id: 'BRANKAS', label: 'Brankas', icon: 'vault' },
+        { id: 'NBR', label: 'NBR', icon: 'package-x' },
+        { id: 'AKTIVA', label: 'Aktiva', icon: 'clipboard-check' },
+        { id: 'LHP', label: 'LHP', icon: 'file-text' }
+      ];
+      dashPop.innerHTML =
+        '<div class="px-2.5 pt-1 pb-1 text-[10px] font-bold uppercase tracking-wider t-muted">Pilih Dashboard</div>' +
+        subMenus.map(function(sm) {
+          const active = state.activeMenu === sm.id;
+          return '<button type="button" onclick="closeMobileBottomMenu();selectMenu(\'' + sm.id + '\');" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left text-xs transition-all ' +
+            (active ? 't-nav-active font-semibold' : 't-subnav-idle font-medium') + '">' +
+            '<i data-lucide="' + sm.icon + '" class="w-4 h-4 shrink-0 ' + (active ? 'text-white' : 't-accent') + '"></i>' +
+            '<span class="truncate">' + sm.label + '</span></button>';
+        }).join('');
+    }
+  }
+
+  var vantaLoginInstance = null;
+
+  function getVantaColorsGas() {
+    return { backgroundColor: 0x0f172a, color: 0x38bdf8 };
+  }
+
+  function destroyVantaEffects() {
+    if (vantaLoginInstance && typeof vantaLoginInstance.destroy === 'function') {
+      try { vantaLoginInstance.destroy(); } catch (e) {}
+    }
+    vantaLoginInstance = null;
+  }
+
+  function initVantaEffects() {
+    destroyVantaEffects();
+    if (!window.VANTA || typeof window.VANTA.NET !== 'function') return;
+    var palette = getVantaColorsGas();
+
+    var loginScreen = document.getElementById('login-screen');
+    var loginBg = document.getElementById('vanta-login-bg');
+    if (loginScreen && !loginScreen.classList.contains('hidden') && loginBg) {
+      loginScreen.classList.remove('bg-teal-800', 'bg-sky-800', 'bg-[#090d16]');
+      loginScreen.classList.add('bg-[#0f172a]');
+      try {
+        vantaLoginInstance = window.VANTA.NET({
+          el: loginBg,
+          mouseControls: true,
+          touchControls: true,
+          gyroControls: false,
+          minHeight: 200.00,
+          minWidth: 200.00,
+          scale: 1.00,
+          scaleMobile: 1.00,
+          points: 9.00,
+          maxDistance: 20.00,
+          spacing: 17.00,
+          backgroundColor: palette.backgroundColor,
+          color: palette.color
+        });
+      } catch (e) { vantaLoginInstance = null; }
+    }
   }
 
   function applyThemeClass(themeKey) {
@@ -2120,14 +2771,60 @@
     }
   }
 
-  function initTheme() {
-    var saved = 'samudra';
+  function parseThemeKeyGas(raw) {
+    if (raw === 'samudra') return 'samudra';
+    if (raw === 'lembut' || raw === 'hijar' || raw === 'hijau') return 'lembut';
+    if (raw === 'dark' || raw === 'biru') return 'dark';
+    if (raw === 'light' || raw === 'putih') return 'light';
+    return null;
+  }
+
+  function getUserThemeKeyGas(nip) {
+    return THEME_USER_PREFIX + String(nip || '').trim().toUpperCase();
+  }
+
+  function loadThemeForUserGas(nip) {
     try {
-      var raw = localStorage.getItem(THEME_STORAGE_KEY) || localStorage.getItem(LEGACY_THEME_STORAGE_KEY);
-      if (raw === 'samudra') saved = 'samudra';
-      else if (raw === 'lembut' || raw === 'hijar' || raw === 'hijau') saved = 'lembut';
-      else if (raw === 'dark' || raw === 'biru') saved = 'dark';
-      else if (raw === 'light' || raw === 'putih') saved = 'light';
+      var parsed = parseThemeKeyGas(localStorage.getItem(getUserThemeKeyGas(nip)));
+      if (parsed) return parsed;
+    } catch (e) {}
+    return 'light';
+  }
+
+  function saveThemeForUserGas(nip, themeKey) {
+    try {
+      if (nip && String(nip).trim()) {
+        localStorage.setItem(getUserThemeKeyGas(nip), themeKey);
+      }
+      localStorage.setItem(THEME_STORAGE_KEY, themeKey);
+      localStorage.setItem(LEGACY_THEME_STORAGE_KEY, themeKey);
+    } catch (e) {}
+  }
+
+  function getProfileHeaderGradientClassGas(themeKey) {
+    if (themeKey === 'lembut') return 'bg-gradient-to-r from-teal-600 to-teal-700 text-white';
+    if (themeKey === 'samudra') return 'bg-gradient-to-r from-sky-700 to-blue-800 text-white';
+    if (themeKey === 'dark') return 'bg-gradient-to-r from-slate-800 via-indigo-900 to-sky-900 text-white';
+    return 'bg-gradient-to-r from-blue-600 to-indigo-700 text-white';
+  }
+
+  function getProfilePencilTextClassGas(themeKey) {
+    if (themeKey === 'lembut') return 'text-teal-700 hover:bg-teal-50';
+    if (themeKey === 'samudra') return 'text-sky-800 hover:bg-sky-50';
+    if (themeKey === 'dark') return 'text-indigo-800 hover:bg-indigo-50';
+    return 'text-blue-700 hover:bg-blue-50';
+  }
+
+  function initTheme() {
+    var saved = 'light';
+    try {
+      var sess = readAuthSession();
+      if (sess && sess.nip) {
+        saved = loadThemeForUserGas(sess.nip);
+      } else {
+        var raw = parseThemeKeyGas(localStorage.getItem(THEME_STORAGE_KEY)) || parseThemeKeyGas(localStorage.getItem(LEGACY_THEME_STORAGE_KEY));
+        if (raw) saved = raw;
+      }
     } catch (e) {}
     state.theme = saved;
     applyThemeClass(saved);
@@ -2138,14 +2835,15 @@
     if (state.theme === next) return;
     state.theme = next;
     applyThemeClass(next);
-    try {
-      localStorage.setItem(THEME_STORAGE_KEY, next);
-      localStorage.setItem(LEGACY_THEME_STORAGE_KEY, next);
-    } catch (e) {}
+    saveThemeForUserGas(state.session ? state.session.nip : '', next);
     renderDrawerNav();
-    if (state.activeMenu !== 'HOME' && state.activeMenu !== 'LHP' && document.getElementById('module-results-shell')) {
+    renderMobileBottomNav();
+    if (state.activeMenu === 'SAYA') {
+      render();
+    } else if (state.activeMenu !== 'HOME' && state.activeMenu !== 'LHP' && document.getElementById('module-results-shell')) {
       renderModuleResults(state.activeMenu);
     }
+    initVantaEffects();
     safeCreateIcons();
   }
 
@@ -2154,6 +2852,7 @@
   }
 
   function toggleDashboardAccordion() {
+    closeInputBottomSheet();
     state.dashboardExpanded = !state.dashboardExpanded;
     renderDrawerNav();
   }
@@ -2164,7 +2863,9 @@
   }
 
   function renderDrawerNav() {
-    const isHome = state.activeMenu === 'HOME';
+    const isSaya = state.activeMenu === 'SAYA' || state.activeMenu === 'HOME';
+    const isSayaHighlighted = Boolean(state.sayaMenuClicked && isSaya && !state.inputSheetOpen);
+    const isInputActive = Boolean(state.inputSheetOpen);
     const isDashSub = ['DVR', 'BRANKAS', 'NBR', 'AKTIVA', 'LHP'].indexOf(state.activeMenu) > -1;
     const isOpen = state.dashboardExpanded || isDashSub;
     const subMenus = [
@@ -2174,19 +2875,13 @@
       { id: 'AKTIVA', label: 'Aktiva', icon: 'clipboard-check' },
       { id: 'LHP', label: 'LHP', icon: 'file-text' }
     ];
-    const themeOptions = [
-      { id: 'samudra', label: 'Samudra' },
-      { id: 'lembut', label: 'Lembut' },
-      { id: 'light', label: 'Terang' },
-      { id: 'dark', label: 'Gelap' }
-    ];
 
-    const homeHtml =
-      '<button type="button" onclick="selectMenu(\'HOME\')" class="w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-left transition-all ' +
-      (isHome ? 't-nav-active' : 't-nav-idle') + '">' +
-      '<i data-lucide="home" class="w-5 h-5 shrink-0 ' + (isHome ? 'text-white' : 't-muted') + '"></i>' +
-      '<div class="min-w-0"><div class="text-sm font-semibold truncate">HOME</div>' +
-      '<div class="text-xs truncate ' + (isHome ? 't-nav-active-sub' : 't-muted') + '">Menu Input &amp; Progres Toko</div></div></button>';
+    const inputBtnHtml =
+      '<button type="button" onclick="toggleInputBottomSheet()" aria-expanded="' + (isInputActive ? 'true' : 'false') + '" class="w-full flex items-center gap-3.5 px-3.5 py-3 mb-2 rounded-xl text-left transition-all active:scale-[0.99] ' +
+      (isInputActive ? (getInputFabColorClassGas(state.theme) + ' shadow-md font-bold') : 't-nav-idle font-semibold') + '">' +
+      '<i data-lucide="plus" class="w-5 h-5 shrink-0 stroke-[2.25] ' + (isInputActive ? 'text-white' : 't-muted') + '"></i>' +
+      '<div class="min-w-0"><div class="text-sm font-semibold truncate">Input</div>' +
+      '<div class="text-xs truncate ' + (isInputActive ? 'text-white/85' : 't-muted') + '">Tambah Laporan Baru</div></div></button>';
 
     const dashHeaderHtml =
       '<div class="space-y-1">' +
@@ -2194,8 +2889,7 @@
       (isDashSub ? 't-subnav-active' : 't-nav-idle') + '">' +
       '<div class="flex items-center gap-3 min-w-0">' +
       '<i data-lucide="layout-dashboard" class="w-5 h-5 shrink-0 ' + (isDashSub ? 't-accent' : 't-muted') + '"></i>' +
-      '<div class="min-w-0"><div class="text-sm font-semibold truncate">DASHBOARD</div>' +
-      '<div class="text-xs truncate t-muted">Analisis, Grafik &amp; Riwayat</div></div></div>' +
+      '<div class="min-w-0"><div class="text-sm font-semibold truncate">DASHBOARD</div></div></div>' +
       '<i data-lucide="chevron-down" class="w-4 h-4 shrink-0 transition-transform duration-200 ' +
       (isOpen ? 'rotate-180 ' : '') + (isDashSub ? 't-accent' : 't-muted') + '"></i></button>';
 
@@ -2211,37 +2905,20 @@
         '</div>'
       : '';
 
-    const activeThemeLabel = state.theme === 'samudra' ? 'Samudra (Aktif)' : (state.theme === 'lembut' ? 'Lembut (Aktif)' : (state.theme === 'dark' ? 'Gelap (Aktif)' : 'Terang (Aktif)'));
-    const themeHeaderHtml =
-      '<div class="space-y-1">' +
-      '<button type="button" onclick="toggleThemeAccordion()" class="w-full flex items-center justify-between gap-2 px-3.5 py-3 rounded-xl text-left transition-all t-nav-idle">' +
-      '<div class="flex items-center gap-3 min-w-0">' +
-      '<i data-lucide="palette" class="w-5 h-5 shrink-0 t-muted"></i>' +
-      '<div class="min-w-0"><div class="text-sm font-semibold truncate">TEMA</div>' +
-      '<div class="text-xs truncate t-muted">' + activeThemeLabel + '</div></div></div>' +
-      '<i data-lucide="chevron-down" class="w-4 h-4 shrink-0 t-muted transition-transform duration-200 ' +
-      (state.themeExpanded ? 'rotate-180' : '') + '"></i></button>';
-
-    const themeSubHtml = state.themeExpanded
-      ? '<div class="pl-3 ml-5 border-l t-border space-y-1 py-1">' +
-        themeOptions.map(function(opt) {
-          const isActiveTheme = state.theme === opt.id;
-          return '<button type="button" onclick="setTheme(\'' + opt.id + '\')" class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-left text-xs transition-colors ' +
-            (isActiveTheme ? 't-subnav-active font-semibold' : 't-subnav-idle font-medium') + '">' +
-            '<span class="truncate">' + opt.label + '</span>' +
-            (isActiveTheme ? '<i data-lucide="check" class="w-3.5 h-3.5 t-accent shrink-0"></i>' : '') +
-            '</button>';
-        }).join('') +
-        '</div>'
-      : '';
+    const sayaHtml =
+      '<button type="button" onclick="selectMenu(\'SAYA\')" class="w-full flex items-center gap-3 px-3.5 py-2.5 mb-2 rounded-xl text-left transition-all ' +
+      (isSayaHighlighted ? 't-nav-active' : 't-nav-idle') + '">' +
+      '<span class="w-7 h-7 rounded-full overflow-hidden border shrink-0 shadow-sm block ' + (isSayaHighlighted ? 'border-white/70' : 't-border') + '">' + getAvatarSvgGas(state.avatarId) + '</span>' +
+      '<div class="min-w-0"><div class="text-sm font-semibold truncate">Saya</div>' +
+      '<div class="text-xs truncate ' + (isSayaHighlighted ? 't-nav-active-sub' : 't-muted') + '">Profil, Pencapaian &amp; Tema</div></div></button>';
 
     document.getElementById('drawer-nav-items').innerHTML =
-      homeHtml + dashHeaderHtml + subHtml + '</div>' + themeHeaderHtml + themeSubHtml + '</div>';
+      sayaHtml + inputBtnHtml + dashHeaderHtml + subHtml + '</div>';
     safeCreateIcons();
   }
 
   function buildSkeletonHtml(mod) {
-    const isHome = mod === 'HOME';
+    const isHome = mod === 'HOME' || mod === 'SAYA';
     if (isHome) {
       let cards = '';
       for (let i = 0; i < 5; i++) {
@@ -2275,25 +2952,36 @@
 
   function selectMenu(menu) {
     state.activeMenu = menu;
-    if (menu !== 'HOME') state.dashboardExpanded = true;
+    state.inputSheetOpen = false;
+    state.sayaMenuClicked = (menu === 'SAYA');
+    const sheetEl = document.getElementById('input-bottom-sheet');
+    if (sheetEl) { sheetEl.classList.add('hidden'); sheetEl.classList.remove('flex'); }
+    if (menu !== 'HOME' && menu !== 'SAYA') state.dashboardExpanded = true;
     state.currentPage = 1;
     state.showAllHistory = false;
     state.filters = { am: '', as: '', search: '' };
     const subLabels = { DVR: 'DVR', BRANKAS: 'Brankas', NBR: 'NBR', AKTIVA: 'Aktiva', LHP: 'LHP' };
-    document.getElementById('header-breadcrumb').textContent = menu === 'HOME' ? 'HOME' : ('DASHBOARD / ' + (subLabels[menu] || menu));
+    document.getElementById('header-breadcrumb').textContent =
+      menu === 'SAYA' ? 'SAYA' : (menu === 'HOME' ? 'HOME' : ('DASHBOARD / ' + (subLabels[menu] || menu)));
     const modActions = document.getElementById('header-module-actions');
     const cacheBtn = document.getElementById('btn-refresh-master-cache');
-    const showCacheBtn = Boolean(state.isOwner && menu === 'HOME');
-    if (menu === 'HOME') {
+    const appHeader = document.getElementById('app-header');
+    const isProfilePage = menu === 'HOME' || menu === 'SAYA';
+    if (appHeader) {
+      appHeader.classList.toggle('hidden', isProfilePage);
+      appHeader.classList.remove('lg:hidden');
+    }
+    if (isProfilePage) {
       modActions.classList.add('hidden'); modActions.classList.remove('flex');
     } else {
       modActions.classList.remove('hidden'); modActions.classList.add('flex');
     }
     if (cacheBtn) {
-      cacheBtn.classList.toggle('hidden', !showCacheBtn);
-      cacheBtn.classList.toggle('inline-flex', showCacheBtn);
+      cacheBtn.classList.add('hidden');
+      cacheBtn.classList.remove('inline-flex');
     }
     renderDrawerNav();
+    renderMobileBottomNav();
     toggleDrawer(false);
 
     if (state._menuSkeletonTimer) clearTimeout(state._menuSkeletonTimer);
@@ -2384,58 +3072,57 @@
     state.isOwner = Boolean(state.session && String(state.session.nip || '').trim() === OWNER_NIP);
     const badge = document.getElementById('owner-badge');
     const btn = document.getElementById('btn-refresh-master-cache');
-    const drawerMuWrap = document.getElementById('drawer-manage-users-wrap');
     const headerPic = document.getElementById('header-user-pic');
-    const drawerNama = document.getElementById('drawer-user-nama');
-    const drawerOwner = document.getElementById('drawer-owner-badge');
-    const drawerMeta = document.getElementById('drawer-user-meta');
 
     if (badge) {
       badge.classList.toggle('hidden', !state.isOwner);
       badge.classList.toggle('inline-flex', state.isOwner);
     }
-    const showCacheBtn = Boolean(state.isOwner && state.activeMenu === 'HOME');
+    const showCacheBtn = false;
     if (btn) {
       btn.classList.toggle('hidden', !showCacheBtn);
       btn.classList.toggle('inline-flex', showCacheBtn);
     }
-    if (drawerMuWrap) {
-      drawerMuWrap.classList.toggle('hidden', !state.isOwner);
-    }
-    if (drawerOwner) {
-      drawerOwner.classList.toggle('hidden', !state.isOwner);
-      drawerOwner.classList.toggle('inline-flex', state.isOwner);
-    }
     if (headerPic) {
       headerPic.textContent = state.session ? (state.session.pic || state.session.nama || state.session.nip) : '';
-    }
-    if (drawerNama) {
-      drawerNama.textContent = state.session ? (state.session.nama || '-') : '-';
-    }
-    if (drawerMeta) {
-      drawerMeta.textContent = state.session ? ('NIP: ' + state.session.nip + ' · PIC: ' + state.session.pic) : '-';
     }
   }
 
   function enterAuthenticatedApp() {
-    state.activeMenu = 'HOME';
+    state.activeMenu = 'SAYA';
+    state.sayaMenuClicked = false;
+    state.inputSheetOpen = false;
+    state.sayaEditReportExpanded = false;
     state.dashboardExpanded = false;
+    state.avatarId = loadSavedAvatarGas(state.session ? state.session.nip : '');
+    state.theme = loadThemeForUserGas(state.session ? state.session.nip : '');
+    applyThemeClass(state.theme);
+    saveThemeForUserGas(state.session ? state.session.nip : '', state.theme);
+    state.feedbackMessages = loadFeedbackMessagesGas();
     const breadcrumbEl = document.getElementById('header-breadcrumb');
     const modActions = document.getElementById('header-module-actions');
-    if (breadcrumbEl) breadcrumbEl.textContent = 'HOME';
+    if (breadcrumbEl) breadcrumbEl.textContent = 'SAYA';
     if (modActions) { modActions.classList.add('hidden'); modActions.classList.remove('flex'); }
     const loginEl = document.getElementById('login-screen');
     const headerEl = document.getElementById('app-header');
     const mainEl = document.getElementById('app-main');
     const navEl = document.getElementById('nav-drawer');
     if (loginEl) loginEl.classList.add('hidden');
-    if (headerEl) headerEl.classList.remove('hidden');
+    destroyVantaEffects();
+    if (headerEl) {
+      headerEl.classList.add('hidden');
+      headerEl.classList.remove('lg:hidden');
+    }
     if (mainEl) mainEl.classList.remove('hidden');
     if (navEl) {
       navEl.classList.add('hidden', 'lg:block');
     }
+    const mobileNavEl = document.getElementById('mobile-bottom-nav');
+    if (mobileNavEl) mobileNavEl.classList.remove('hidden');
+    closeMobileBottomMenu();
     syncOwnerUi();
     renderDrawerNav();
+    renderMobileBottomNav();
     safeCreateIcons();
     loadAllData(false);
   }
@@ -2491,13 +3178,18 @@
     state.isOwner = false;
     state.pendingDelete = null;
     state.usersList = [];
-    state.activeMenu = 'HOME';
+    state.activeMenu = 'SAYA';
+    state.sayaMenuClicked = false;
+    state.inputSheetOpen = false;
+    state.sayaEditReportExpanded = false;
     state.dashboardExpanded = false;
+    state.theme = 'light';
+    applyThemeClass('light');
     state.showAllHistory = false;
     state.filters = { am: '', as: '', search: '' };
     const breadcrumbEl = document.getElementById('header-breadcrumb');
     const modActions = document.getElementById('header-module-actions');
-    if (breadcrumbEl) breadcrumbEl.textContent = 'HOME';
+    if (breadcrumbEl) breadcrumbEl.textContent = 'SAYA';
     if (modActions) { modActions.classList.add('hidden'); modActions.classList.remove('flex'); }
     toggleDrawer(false);
     const navEl = document.getElementById('nav-drawer');
@@ -2505,6 +3197,11 @@
       navEl.classList.remove('lg:block');
       navEl.classList.add('hidden');
     }
+    const mobileNavEl = document.getElementById('mobile-bottom-nav');
+    if (mobileNavEl) mobileNavEl.classList.add('hidden');
+    closeMobileBottomMenu();
+    closeInputBottomSheet();
+    closeAvatarPickerModal();
     closeDeleteModal();
     closeManageUsersModal();
     closeFormModal();
@@ -2512,9 +3209,13 @@
     const headerEl = document.getElementById('app-header');
     const mainEl = document.getElementById('app-main');
     const loginEl = document.getElementById('login-screen');
-    if (headerEl) headerEl.classList.add('hidden');
+    if (headerEl) {
+      headerEl.classList.add('hidden');
+      headerEl.classList.remove('lg:hidden');
+    }
     if (mainEl) mainEl.classList.add('hidden');
     if (loginEl) loginEl.classList.remove('hidden');
+    initVantaEffects();
     const nipInp = document.getElementById('login-nip');
     const passInp = document.getElementById('login-password');
     if (nipInp) nipInp.value = '';
@@ -3252,11 +3953,557 @@
 
   function render() {
     destroyCharts();
+    destroyVantaEffects();
     const container = document.getElementById('app-content');
-    if (state.activeMenu === 'HOME') renderHome(container);
+    if (state.activeMenu === 'SAYA' || state.activeMenu === 'HOME') renderSayaGas(container);
     else if (state.activeMenu === 'LHP') renderLhpModule(container);
     else renderModule(container, state.activeMenu);
     safeCreateIcons();
+    initVantaEffects();
+  }
+
+  function recordMatchesUserGas(row, fields, tokens) {
+    if (!row || !tokens.length) return false;
+    for (let i = 0; i < fields.length; i++) {
+      const raw = String(row[fields[i]] || '').trim().toUpperCase();
+      if (!raw) continue;
+      if (tokens.indexOf(raw) !== -1) return true;
+      const parts = raw.split(/[|,;/]+/).map(function(s) { return s.trim(); }).filter(Boolean);
+      for (let j = 0; j < parts.length; j++) {
+        if (tokens.indexOf(parts[j]) !== -1) return true;
+      }
+    }
+    return false;
+  }
+
+  function loadFeedbackMessagesGas() {
+    try {
+      var raw = localStorage.getItem(FEEDBACK_STORAGE_KEY);
+      if (!raw) return [];
+      var parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveFeedbackMessagesGas(list) {
+    state.feedbackMessages = Array.isArray(list) ? list : [];
+    try {
+      localStorage.setItem(FEEDBACK_STORAGE_KEY, JSON.stringify(state.feedbackMessages));
+    } catch (e) {}
+  }
+
+  function formatDateTimeGas(iso) {
+    try {
+      var d = new Date(iso);
+      if (isNaN(d.getTime())) return String(iso || '-');
+      return d.toLocaleString('id-ID', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    } catch (e) {
+      return String(iso || '-');
+    }
+  }
+
+  function getSayaModuleMetaGas() {
+    return [
+      { id: 'DVR', label: 'SOP DVR', icon: 'shield-alert', dateField: 'TGL KUNJUNGAN' },
+      { id: 'BRANKAS', label: 'SO Brankas', icon: 'vault', dateField: 'TGL KUNJUNGAN' },
+      { id: 'NBR', label: 'NBR', icon: 'package-x', dateField: 'TGL KUNJUNGAN' },
+      { id: 'AKTIVA', label: 'SO Aktiva', icon: 'clipboard-check', dateField: 'TGL SO AKTIVA' },
+      { id: 'LHP', label: 'LHP', icon: 'file-text', dateField: 'TGL DIBUAT' }
+    ];
+  }
+
+  function getAllRowsByModGas(mod) {
+    if (mod === 'DVR') return state.dvr || [];
+    if (mod === 'BRANKAS') return state.brankas || [];
+    if (mod === 'NBR') return state.nbr || [];
+    if (mod === 'AKTIVA') return state.aktiva || [];
+    if (mod === 'LHP') return state.lhp || [];
+    return [];
+  }
+
+  function getUserFilteredByModGas() {
+    const sess = state.session || { nip: '', nama: '', pic: '' };
+    const tokens = [sess.pic, sess.nama, sess.nip]
+      .map(function(v) { return String(v || '').trim().toUpperCase(); })
+      .filter(Boolean);
+    return {
+      DVR: (state.dvr || []).filter(function(r) { return recordMatchesUserGas(r, ['PIC'], tokens); }),
+      BRANKAS: (state.brankas || []).filter(function(r) { return recordMatchesUserGas(r, ['PIC SO KAS', 'PIC'], tokens); }),
+      NBR: (state.nbr || []).filter(function(r) { return recordMatchesUserGas(r, ['PIC'], tokens); }),
+      AKTIVA: (state.aktiva || []).filter(function(r) { return recordMatchesUserGas(r, ['PIC IC', 'PIC'], tokens); }),
+      LHP: (state.lhp || []).filter(function(r) { return recordMatchesUserGas(r, ['PIC', 'PETUGAS', 'NIK PELAKU', 'NAMA PELAKU'], tokens); })
+    };
+  }
+
+  function toggleSayaEditReport() {
+    state.sayaEditReportExpanded = !state.sayaEditReportExpanded;
+    if (state.activeMenu === 'SAYA') render();
+    safeCreateIcons();
+  }
+
+  function openSayaEditPickerModal(mod) {
+    state.sayaEditPickerMod = mod;
+    var inp = document.getElementById('saya-edit-picker-search');
+    if (inp) inp.value = '';
+    var modal = document.getElementById('saya-edit-picker-modal');
+    if (modal) { modal.classList.remove('hidden'); modal.classList.add('flex'); }
+    renderSayaEditPickerList();
+    safeCreateIcons();
+  }
+
+  function closeSayaEditPickerModal() {
+    state.sayaEditPickerMod = null;
+    var modal = document.getElementById('saya-edit-picker-modal');
+    if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
+  }
+
+  function renderSayaEditPickerList() {
+    var mod = state.sayaEditPickerMod;
+    if (!mod) return;
+    var metaList = getSayaModuleMetaGas();
+    var meta = metaList.find(function(m) { return m.id === mod; }) || { id: mod, label: mod, dateField: 'TGL KUNJUNGAN' };
+    var inp = document.getElementById('saya-edit-picker-search');
+    var q = inp ? String(inp.value || '').trim().toUpperCase() : '';
+    var rows = getAllRowsByModGas(mod);
+    var filtered = q ? rows.filter(function(r) {
+      return [r['KODE TOKO'], r['NAMA TOKO'], r['ID'], r['NOMOR'], r['PIC'], r['PIC SO KAS'], r['PIC IC']].some(function(v) {
+        return String(v || '').toUpperCase().indexOf(q) > -1;
+      });
+    }) : rows;
+    var titleEl = document.getElementById('saya-edit-picker-title');
+    var subEl = document.getElementById('saya-edit-picker-subtitle');
+    var listEl = document.getElementById('saya-edit-picker-list');
+    if (titleEl) titleEl.textContent = 'Edit Laporan · ' + meta.label;
+    if (subEl) subEl.textContent = filtered.length + ' laporan ditemukan';
+    if (!listEl) return;
+    if (filtered.length === 0) {
+      listEl.innerHTML = '<div class="text-center py-10 text-xs t-muted">Tidak ada laporan yang cocok untuk diedit.</div>';
+      return;
+    }
+    window._sayaEditPickerRows = filtered;
+    listEl.innerHTML = filtered.map(function(rec, idx) {
+      var recId = String(rec['ID'] || rec['NOMOR'] || idx);
+      var tgl = String(rec[meta.dateField] || '-');
+      var pic = String(rec['PIC'] || rec['PIC SO KAS'] || rec['PIC IC'] || '-');
+      return '<div class="rounded-xl t-surface-sub p-3.5 flex items-center justify-between gap-3">' +
+        '<div class="min-w-0">' +
+        '<div class="flex items-center gap-2 flex-wrap"><span class="text-xs font-bold font-mono-tabular t-text">' + esc(rec['KODE TOKO'] || '-') + '</span>' +
+        '<span class="text-xs t-muted font-mono-tabular">' + esc(tgl) + '</span></div>' +
+        '<div class="text-sm font-semibold t-text truncate mt-0.5">' + esc(rec['NAMA TOKO'] || '-') + '</div>' +
+        '<div class="text-[11px] t-muted truncate font-mono-tabular">ID: ' + esc(recId) + ' · PIC: ' + esc(pic) + '</div></div>' +
+        '<button type="button" onclick="editFromSayaPicker(\'' + mod + '\', ' + idx + ')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold t-btn-primary shrink-0">Edit</button></div>';
+    }).join('');
+  }
+
+  function editFromSayaPicker(mod, idx) {
+    var rec = (window._sayaEditPickerRows || [])[idx];
+    closeSayaEditPickerModal();
+    if (rec) openFormModal(mod, rec);
+  }
+
+  function openSayaDetailModal(key) {
+    state.sayaDetailKey = key;
+    var inp = document.getElementById('saya-detail-search');
+    if (inp) inp.value = '';
+    var modal = document.getElementById('saya-detail-modal');
+    if (modal) { modal.classList.remove('hidden'); modal.classList.add('flex'); }
+    renderSayaDetailList();
+    safeCreateIcons();
+  }
+
+  function closeSayaDetailModal() {
+    state.sayaDetailKey = null;
+    var modal = document.getElementById('saya-detail-modal');
+    if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
+  }
+
+  function renderSayaDetailList() {
+    var key = state.sayaDetailKey;
+    if (!key) return;
+    var byMod = getUserFilteredByModGas();
+    var metaList = getSayaModuleMetaGas();
+    var allEntries = [];
+    metaList.forEach(function(m) {
+      (byMod[m.id] || []).forEach(function(r) {
+        allEntries.push({ mod: m.id, modLabel: m.label, dateField: m.dateField, record: r });
+      });
+    });
+    var totalMaster = (state.daftarToko || []).length;
+    var allRows = allEntries.map(function(e) { return e.record; });
+    var inp = document.getElementById('saya-detail-search');
+    var q = inp ? String(inp.value || '').trim().toUpperCase() : '';
+    var titleEl = document.getElementById('saya-detail-title');
+    var subEl = document.getElementById('saya-detail-subtitle');
+    var listEl = document.getElementById('saya-detail-list');
+    if (!listEl) return;
+
+    if (key === 'ALL_STORES') {
+      var totalUnique = countUniqueStoresGas(allRows);
+      if (titleEl) titleEl.textContent = 'Detail Toko Dikunjungi';
+      if (subEl) subEl.textContent = totalUnique + ' / ' + totalMaster + ' toko (' + pct(totalUnique, totalMaster) + ')';
+      var storeMap = {};
+      allEntries.forEach(function(e) {
+        var kd = String(e.record['KODE TOKO'] || '').trim().toUpperCase();
+        if (!kd) return;
+        if (!storeMap[kd]) {
+          var master = (state.daftarToko || []).find(function(s) { return String(s['KODE TOKO'] || '').trim().toUpperCase() === kd; });
+          storeMap[kd] = { kode: kd, nama: String(e.record['NAMA TOKO'] || (master && master['NAMA TOKO']) || '-'), wilayah: String((master && (master['WILAYAH'] || master['AM'])) || e.record['AM'] || ''), mods: {}, count: 0 };
+        }
+        storeMap[kd].mods[e.modLabel] = true;
+        storeMap[kd].count += 1;
+      });
+      var storesArr = Object.keys(storeMap).sort().map(function(k) { return storeMap[k]; }).filter(function(s) {
+        return !q || s.kode.indexOf(q) > -1 || s.nama.toUpperCase().indexOf(q) > -1 || s.wilayah.toUpperCase().indexOf(q) > -1;
+      });
+      if (storesArr.length === 0) {
+        listEl.innerHTML = '<div class="text-center py-10 text-xs t-muted">Belum ada toko yang dikunjungi.</div>';
+        return;
+      }
+      listEl.innerHTML = storesArr.map(function(st) {
+        var chips = Object.keys(st.mods).map(function(ml) { return '<span class="px-1.5 py-0.5 rounded-md t-badge-soft text-[10px] font-semibold">' + esc(ml) + '</span>'; }).join('');
+        return '<div class="rounded-xl t-surface-sub p-3.5 flex items-start justify-between gap-3">' +
+          '<div class="flex items-start gap-3 min-w-0"><div class="w-9 h-9 rounded-lg t-badge-soft flex items-center justify-center shrink-0"><i data-lucide="store" class="w-4 h-4"></i></div>' +
+          '<div class="min-w-0"><div class="text-sm font-bold t-text font-mono-tabular">' + esc(st.kode) + ' · <span class="font-display">' + esc(st.nama) + '</span></div>' +
+          (st.wilayah ? '<div class="text-[11px] t-muted mt-0.5">' + esc(st.wilayah) + '</div>' : '') +
+          '<div class="flex flex-wrap gap-1 mt-1.5">' + chips + '</div></div></div>' +
+          '<span class="text-xs font-bold font-mono-tabular t-accent shrink-0">' + st.count + ' entri</span></div>';
+      }).join('');
+      safeCreateIcons();
+      return;
+    }
+
+    var meta = metaList.find(function(m) { return m.id === key; });
+    var source = key === 'ALL_REPORTS' ? allEntries : allEntries.filter(function(e) { return e.mod === key; });
+    if (key === 'ALL_REPORTS') {
+      if (titleEl) titleEl.textContent = 'Detail Total Laporan Anda';
+      if (subEl) subEl.textContent = allEntries.length + ' entri laporan';
+    } else {
+      var modUnique = countUniqueStoresGas(source.map(function(e) { return e.record; }));
+      if (titleEl) titleEl.textContent = 'Detail ' + (meta ? meta.label : key);
+      if (subEl) subEl.textContent = modUnique + ' / ' + totalMaster + ' toko (' + pct(modUnique, totalMaster) + ')';
+    }
+    var filtered = q ? source.filter(function(e) {
+      return [e.modLabel, e.record['KODE TOKO'], e.record['NAMA TOKO'], e.record['ID'], e.record['NOMOR']].some(function(v) {
+        return String(v || '').toUpperCase().indexOf(q) > -1;
+      });
+    }) : source;
+    if (filtered.length === 0) {
+      listEl.innerHTML = '<div class="text-center py-10 text-xs t-muted">Belum ada laporan Anda pada kategori ini.</div>';
+      return;
+    }
+    window._sayaDetailEntries = filtered;
+    listEl.innerHTML = filtered.map(function(e, idx) {
+      var recId = String(e.record['ID'] || e.record['NOMOR'] || idx);
+      var tgl = String(e.record[e.dateField] || '-');
+      return '<div class="rounded-xl t-surface-sub p-3.5 flex items-center justify-between gap-3">' +
+        '<div class="min-w-0">' +
+        '<div class="flex items-center gap-2 flex-wrap"><span class="px-1.5 py-0.5 rounded-md t-badge-soft text-[10px] font-bold">' + esc(e.modLabel) + '</span>' +
+        '<span class="text-xs font-bold font-mono-tabular t-text">' + esc(e.record['KODE TOKO'] || '-') + '</span>' +
+        '<span class="text-xs t-muted font-mono-tabular">' + esc(tgl) + '</span></div>' +
+        '<div class="text-sm font-semibold t-text truncate mt-1">' + esc(e.record['NAMA TOKO'] || '-') + '</div>' +
+        '<div class="text-[11px] t-muted font-mono-tabular truncate">ID: ' + esc(recId) + '</div></div>' +
+        '<button type="button" onclick="editFromSayaDetail(' + idx + ')" class="px-3 py-1.5 rounded-lg text-xs font-semibold t-btn-edit shrink-0">Edit</button></div>';
+    }).join('');
+  }
+
+  function editFromSayaDetail(idx) {
+    var entry = (window._sayaDetailEntries || [])[idx];
+    closeSayaDetailModal();
+    if (entry) openFormModal(entry.mod, entry.record);
+  }
+
+  function openFeedbackModalGas() {
+    state.feedbackMessages = loadFeedbackMessagesGas();
+    var modal = document.getElementById('saya-feedback-modal');
+    if (modal) { modal.classList.remove('hidden'); modal.classList.add('flex'); }
+    renderFeedbackHistoryGas();
+    safeCreateIcons();
+  }
+
+  function closeFeedbackModal() {
+    var modal = document.getElementById('saya-feedback-modal');
+    if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
+  }
+
+  function submitFeedbackGas() {
+    var inp = document.getElementById('saya-feedback-input');
+    var msg = inp ? String(inp.value || '').trim() : '';
+    if (!msg || !state.session) return;
+    var list = loadFeedbackMessagesGas();
+    list.unshift({
+      id: 'FB-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6).toUpperCase(),
+      senderNip: String(state.session.nip || ''),
+      senderNama: String(state.session.nama || state.session.pic || state.session.nip || ''),
+      senderPic: String(state.session.pic || '-'),
+      message: msg,
+      createdAt: new Date().toISOString(),
+      status: 'BARU'
+    });
+    saveFeedbackMessagesGas(list);
+    if (inp) inp.value = '';
+    renderFeedbackHistoryGas();
+    if (state.activeMenu === 'SAYA') render();
+    showToast('Masukan Anda berhasil dikirim ke Owner.');
+    safeCreateIcons();
+  }
+
+  function renderFeedbackHistoryGas() {
+    var box = document.getElementById('saya-feedback-history');
+    if (!box) return;
+    var nip = state.session ? String(state.session.nip || '').trim().toUpperCase() : '';
+    var mine = loadFeedbackMessagesGas().filter(function(m) {
+      return String(m.senderNip || '').trim().toUpperCase() === nip;
+    });
+    if (mine.length === 0) {
+      box.innerHTML = '<div class="text-xs t-muted py-4 text-center">Belum ada masukan yang dikirim.</div>';
+      return;
+    }
+    box.innerHTML = mine.map(function(m) {
+      var accepted = m.status === 'DITERIMA';
+      return '<div class="rounded-xl t-surface-sub p-3.5 space-y-2">' +
+        '<div class="flex items-center justify-between gap-2 flex-wrap">' +
+        '<span class="text-[11px] t-muted font-mono-tabular">' + esc(formatDateTimeGas(m.createdAt)) + '</span>' +
+        (accepted
+          ? '<span class="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-bold rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30"><i data-lucide="check-check" class="w-3 h-3"></i><span>Masukan Diterima</span></span>'
+          : '<span class="px-2 py-0.5 text-[10px] font-bold rounded-full t-badge-soft">Menunggu Konfirmasi</span>') +
+        '</div><p class="text-xs sm:text-sm t-text whitespace-pre-wrap break-words">' + esc(m.message) + '</p>' +
+        (accepted && m.acceptedAt ? '<div class="text-[10px] t-success font-mono-tabular">Dikonfirmasi Owner · ' + esc(formatDateTimeGas(m.acceptedAt)) + '</div>' : '') +
+        '</div>';
+    }).join('');
+    safeCreateIcons();
+  }
+
+  function openOwnerInboxModalGas() {
+    if (!state.isOwner) return;
+    state.feedbackMessages = loadFeedbackMessagesGas();
+    var modal = document.getElementById('owner-inbox-modal');
+    if (modal) { modal.classList.remove('hidden'); modal.classList.add('flex'); }
+    renderOwnerInboxListGas();
+    safeCreateIcons();
+  }
+
+  function closeOwnerInboxModal() {
+    var modal = document.getElementById('owner-inbox-modal');
+    if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
+  }
+
+  function acceptFeedbackGas(id) {
+    if (!state.isOwner) return;
+    var list = loadFeedbackMessagesGas().map(function(m) {
+      if (m.id === id) {
+        return Object.assign({}, m, { status: 'DITERIMA', acceptedAt: new Date().toISOString() });
+      }
+      return m;
+    });
+    saveFeedbackMessagesGas(list);
+    renderOwnerInboxListGas();
+    if (state.activeMenu === 'SAYA') render();
+    showToast('Masukan telah ditandai diterima.');
+    safeCreateIcons();
+  }
+
+  function copyFeedbackGas(idx) {
+    var m = (state.feedbackMessages || [])[idx];
+    if (!m) return;
+    var txt = 'Dari: ' + m.senderNama + ' (NIK: ' + m.senderNip + ' | PIC: ' + m.senderPic + ')\n' +
+      'Waktu: ' + formatDateTimeGas(m.createdAt) + '\n' +
+      'Status: ' + (m.status === 'DITERIMA' ? 'Masukan Diterima' : 'Menunggu') + '\n' +
+      'Pesan: ' + m.message;
+    try { navigator.clipboard.writeText(txt); } catch (e) {}
+    showToast('Pesan berhasil disalin.');
+  }
+
+  function renderOwnerInboxListGas() {
+    var list = loadFeedbackMessagesGas();
+    state.feedbackMessages = list;
+    var unread = list.filter(function(m) { return m.status === 'BARU'; }).length;
+    var subEl = document.getElementById('owner-inbox-subtitle');
+    var box = document.getElementById('owner-inbox-list');
+    if (subEl) subEl.textContent = list.length + ' total pesan · ' + unread + ' baru';
+    if (!box) return;
+    if (list.length === 0) {
+      box.innerHTML = '<div class="text-center py-10 text-xs t-muted">Belum ada masukan dari user.</div>';
+      return;
+    }
+    box.innerHTML = list.map(function(m, idx) {
+      var accepted = m.status === 'DITERIMA';
+      return '<div class="rounded-xl t-surface-sub p-4 space-y-3">' +
+        '<div class="flex items-start justify-between gap-2 flex-wrap">' +
+        '<div class="min-w-0"><div class="text-sm font-bold t-text">' + esc(m.senderNama) + '</div>' +
+        '<div class="text-[11px] t-muted font-mono-tabular">NIK: ' + esc(m.senderNip) + ' · PIC: ' + esc(m.senderPic) + ' · ' + esc(formatDateTimeGas(m.createdAt)) + '</div></div>' +
+        (accepted
+          ? '<span class="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-bold rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 shrink-0"><i data-lucide="check-check" class="w-3 h-3"></i><span>Diterima</span></span>'
+          : '<span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-rose-600 text-white shrink-0">Baru</span>') +
+        '</div><p class="text-xs sm:text-sm t-text whitespace-pre-wrap break-words leading-relaxed">' + esc(m.message) + '</p>' +
+        '<div class="flex items-center justify-end gap-2 pt-2 border-t t-border flex-wrap">' +
+        '<button type="button" onclick="copyFeedbackGas(' + idx + ')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold t-ghost-btn"><i data-lucide="copy" class="w-3.5 h-3.5"></i><span>Salin</span></button>' +
+        (accepted
+          ? '<span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30"><i data-lucide="check-check" class="w-3.5 h-3.5"></i><span>Masukan Diterima</span></span>'
+          : '<button type="button" onclick="acceptFeedbackGas(\'' + m.id + '\')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold t-btn-primary"><i data-lucide="check-check" class="w-3.5 h-3.5"></i><span>Masukan Diterima</span></button>') +
+        '</div></div>';
+    }).join('');
+    safeCreateIcons();
+  }
+
+  function renderSayaGas(el) {
+    const sess = state.session || { nip: '', nama: '', pic: '' };
+    const byMod = getUserFilteredByModGas();
+    const myDvr = byMod.DVR;
+    const myBrankas = byMod.BRANKAS;
+    const myNbr = byMod.NBR;
+    const myAktiva = byMod.AKTIVA;
+    const myLhp = byMod.LHP;
+    const allMy = [].concat(myDvr, myBrankas, myNbr, myAktiva, myLhp);
+    const totalMaster = (state.daftarToko || []).length;
+    const totalUnique = countUniqueStoresGas(allMy);
+    const totalReports = allMy.length;
+    const pctLabel = pct(totalUnique, totalMaster);
+    const headerGrad = getProfileHeaderGradientClassGas(state.theme);
+    const pencilColor = getProfilePencilTextClassGas(state.theme);
+    const fbAll = loadFeedbackMessagesGas();
+    state.feedbackMessages = fbAll;
+    const myNipUp = String(sess.nip || '').trim().toUpperCase();
+    const myAccepted = fbAll.filter(function(m) { return String(m.senderNip || '').trim().toUpperCase() === myNipUp && m.status === 'DITERIMA'; }).length;
+    const ownerUnread = fbAll.filter(function(m) { return m.status === 'BARU'; }).length;
+    const isRealOwner = state.isOwner && sess && String(sess.nip || '').trim() === OWNER_NIP;
+
+    const metaList = getSayaModuleMetaGas();
+    const mods = metaList.map(function(m) {
+      return Object.assign({}, m, { count: countUniqueStoresGas(byMod[m.id] || []) });
+    });
+
+    const themeChoices = [
+      { id: 'lembut', label: 'Lembut', dot: 'bg-teal-600' },
+      { id: 'light', label: 'Terang', dot: 'bg-blue-600' },
+      { id: 'samudra', label: 'Samudra', dot: 'bg-sky-700' },
+      { id: 'dark', label: 'Gelap', dot: 'bg-slate-900 border border-slate-500' }
+    ];
+
+    const ownerBadgeHtml = state.isOwner
+      ? '<span class="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-bold rounded-full bg-amber-400/25 border border-amber-300/60 text-amber-100 shrink-0"><i data-lucide="crown" class="w-3 h-3"></i><span>OWNER</span></span>'
+      : '';
+
+    const editReportSubHtml = state.sayaEditReportExpanded
+      ? '<div class="px-4 sm:px-5 pb-4 pt-1 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">' +
+        metaList.map(function(m) {
+          var cnt = getAllRowsByModGas(m.id).length;
+          return '<button type="button" onclick="openSayaEditPickerModal(\'' + m.id + '\')" class="last:col-span-2 sm:last:col-span-1 flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl border t-border t-surface-sub hover:opacity-90 transition-opacity text-left">' +
+            '<span class="flex items-center gap-2 min-w-0"><i data-lucide="' + m.icon + '" class="w-4 h-4 t-accent shrink-0 stroke-[1.75]"></i>' +
+            '<span class="text-xs font-semibold t-text truncate">' + esc(m.label) + '</span></span>' +
+            '<span class="text-[10px] font-bold font-mono-tabular px-1.5 py-0.5 rounded-md t-badge-soft shrink-0">' + cnt + '</span></button>';
+        }).join('') + '</div>'
+      : '';
+
+    const ownerInboxRow = isRealOwner
+      ? '<button type="button" onclick="openOwnerInboxModalGas()" class="w-full px-4 sm:px-5 py-4 flex items-center justify-between gap-3 text-left t-table-row transition-colors">' +
+        '<span class="flex items-center gap-3 min-w-0"><i data-lucide="inbox" class="w-5 h-5 t-warning shrink-0 stroke-[1.75]"></i>' +
+        '<span class="block text-sm font-semibold t-text">Pesan</span></span>' +
+        '<span class="flex items-center gap-2 shrink-0">' +
+        (ownerUnread > 0 ? '<span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-rose-600 text-white font-mono-tabular">' + ownerUnread + ' Baru</span>' : '') +
+        '<span class="px-2 py-0.5 text-[10px] font-bold rounded-full t-owner-badge">OWNER</span></span></button>'
+      : '';
+
+    const manageUsersRow = isRealOwner
+      ? '<button type="button" onclick="openManageUsersModal()" class="w-full px-4 sm:px-5 py-4 flex items-center justify-between gap-3 text-left t-table-row transition-colors">' +
+        '<span class="flex items-center gap-3 min-w-0"><i data-lucide="users" class="w-5 h-5 t-warning shrink-0 stroke-[1.75]"></i>' +
+        '<span class="block text-sm font-semibold t-text">Kelola User</span></span>' +
+        '<span class="px-2 py-0.5 text-[10px] font-bold rounded-full t-owner-badge shrink-0">OWNER</span></button>'
+      : '';
+
+    const refreshMasterRow = isRealOwner
+      ? '<button type="button" onclick="handleSayaRefreshMaster()" class="w-full px-4 sm:px-5 py-4 flex items-center justify-between gap-3 text-left t-table-row transition-colors">' +
+        '<span class="flex items-center gap-3 min-w-0"><i data-lucide="database-zap" class="w-5 h-5 t-accent shrink-0 stroke-[1.75]"></i>' +
+        '<span class="block text-sm font-semibold t-text">Perbarui Data Master</span></span>' +
+        '<span class="px-2 py-0.5 text-[10px] font-bold rounded-full t-owner-badge shrink-0">OWNER</span></button>'
+      : '';
+
+    const modsHtml = mods.map(function(m) {
+      const mPct = totalMaster > 0 ? (m.count / totalMaster) * 100 : 0;
+      const mPctClamped = Math.min(100, Math.max(0, mPct));
+      const mPctLabel = pct(m.count, totalMaster);
+      return '<button type="button" onclick="openSayaDetailModal(\'' + m.id + '\')" class="last:col-span-2 sm:last:col-span-1 rounded-xl t-surface-sub px-3 py-2.5 text-left hover:opacity-90 transition-opacity flex flex-col gap-2">' +
+        '<div class="flex items-center justify-between gap-2 w-full">' +
+        '<span class="flex items-center gap-1.5 min-w-0">' +
+        '<i data-lucide="' + m.icon + '" class="w-4 h-4 t-accent shrink-0 stroke-[1.75]"></i>' +
+        '<span class="text-[11px] font-semibold t-muted truncate">' + esc(m.label) + '</span></span>' +
+        '<span class="px-1.5 py-0.5 rounded-md t-badge-soft text-[10px] font-bold font-mono-tabular shrink-0">' + mPctLabel + '</span></div>' +
+        '<div class="flex items-baseline gap-1 font-mono-tabular">' +
+        '<span class="text-base font-bold t-text leading-none">' + m.count + '</span>' +
+        '<span class="text-[10px] t-muted leading-none">/ ' + totalMaster + ' toko</span></div>' +
+        '<div class="h-1.5 w-full rounded-full t-progress-track overflow-hidden">' +
+        '<div class="h-full rounded-full t-progress-fill transition-all duration-300" style="width:' + mPctClamped + '%"></div></div></button>';
+    }).join('');
+
+    const themeHtml = themeChoices.map(function(t) {
+      const active = state.theme === t.id;
+      return '<button type="button" onclick="setTheme(\'' + t.id + '\')" class="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-xs font-semibold border transition-all ' +
+        (active ? 't-subnav-active border-transparent' : 't-ghost-btn') + '">' +
+        '<span class="flex items-center gap-2 min-w-0"><span class="w-3.5 h-3.5 rounded-full shrink-0 ' + t.dot + '"></span>' +
+        '<span class="truncate">' + t.label + '</span></span>' +
+        (active ? '<i data-lucide="check" class="w-3.5 h-3.5 t-accent shrink-0"></i>' : '') +
+        '</button>';
+    }).join('');
+
+    const coverPhoto = loadProfileCoverGas();
+    const hasCoverPhoto = Boolean(coverPhoto);
+    const headerBgClass = hasCoverPhoto ? 'relative overflow-hidden bg-slate-900 text-white' : ('relative overflow-hidden ' + headerGrad);
+    const headerBgStyle = hasCoverPhoto ? (' style="background-image:url(' + coverPhoto + ');background-size:cover;background-position:center;"') : '';
+    const headerOverlayHtml = hasCoverPhoto ? '<div class="absolute inset-0 bg-gradient-to-t from-slate-900/80 via-slate-900/45 to-slate-900/20 pointer-events-none" aria-hidden="true"></div>' : '';
+
+    el.innerHTML =
+      '<div class="w-full space-y-5">' +
+      '<section class="rounded-2xl overflow-hidden shadow-lg border t-border">' +
+      '<div class="' + headerBgClass + ' px-5 pt-6 pb-12 sm:px-7 transition-colors"' + headerBgStyle + '>' +
+      headerOverlayHtml +
+      '<div class="relative z-10 flex items-start justify-between gap-3">' +
+      '<div class="flex items-center gap-4 min-w-0">' +
+      '<div class="relative shrink-0">' +
+      '<div class="w-16 h-16 rounded-full border-2 border-white shadow-md bg-white/10 overflow-hidden">' + getAvatarSvgGas(state.avatarId) + '</div>' +
+      '<button type="button" onclick="openAvatarPickerModal()" aria-label="Edit Profil" title="Edit Profil" class="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-white ' + pencilColor + ' border border-white/80 shadow flex items-center justify-center transition-colors">' +
+      '<i data-lucide="pencil" class="w-3.5 h-3.5"></i></button></div>' +
+      '<div class="min-w-0 flex-1 text-white">' +
+      '<div class="flex items-center gap-2 flex-wrap">' +
+      '<h1 class="text-base sm:text-xl font-bold font-display uppercase tracking-tight truncate">' + esc(sess.nama || sess.pic || 'USER') + '</h1>' +
+      ownerBadgeHtml + '</div>' +
+      '<p class="text-xs sm:text-sm text-white/85 font-mono-tabular mt-0.5">NIK: ' + esc(sess.nip || '-') + '</p>' +
+      '</div></div>' +
+      '<button type="button" onclick="loadAllData(true)" title="Muat Ulang Data" aria-label="Muat Ulang Data" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs font-semibold transition-colors shrink-0 shadow-sm">' +
+      '<i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">Muat Ulang</span></button>' +
+      '</div></div>' +
+      '<div class="relative z-20 -mt-7 mx-3.5 sm:mx-5 mb-4 glass-card rounded-2xl overflow-hidden border t-border shadow-md">' +
+      '<div class="grid grid-cols-2 divide-x t-divide">' +
+      '<button type="button" onclick="openSayaDetailModal(\'ALL_STORES\')" class="px-5 sm:px-7 py-4 text-left t-table-row transition-colors"><div class="text-[11px] font-semibold uppercase tracking-wide t-muted">Toko Dikunjungi</div>' +
+      '<div class="mt-1 flex items-baseline gap-2 flex-wrap font-mono-tabular"><span class="text-2xl font-bold t-text">' + totalUnique + '</span>' +
+      '<span class="text-xs font-bold px-2 py-0.5 rounded-md t-badge-soft">' + pctLabel + '</span></div>' +
+      '<div class="text-[11px] t-muted mt-0.5">dari ' + totalMaster + ' master toko</div></button>' +
+      '<button type="button" onclick="openSayaDetailModal(\'ALL_REPORTS\')" class="px-5 sm:px-7 py-4 text-left t-table-row transition-colors"><div class="text-[11px] font-semibold uppercase tracking-wide t-muted">Total Laporan</div>' +
+      '<div class="mt-1 font-mono-tabular"><span class="text-2xl font-bold t-accent">' + totalReports + '</span></div>' +
+      '<div class="text-[11px] t-muted mt-0.5">entri laporan Anda</div></button></div>' +
+      '<div class="border-t t-border p-3.5 sm:p-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">' + modsHtml + '</div></div></section>' +
+      '<section class="glass-card rounded-2xl overflow-hidden divide-y t-divide">' +
+      '<div><button type="button" onclick="toggleSayaEditReport()" aria-expanded="' + (state.sayaEditReportExpanded ? 'true' : 'false') + '" class="w-full px-4 sm:px-5 py-4 flex items-center justify-between gap-3 text-left t-table-row transition-colors">' +
+      '<span class="flex items-center gap-3 min-w-0"><i data-lucide="file-pen-line" class="w-5 h-5 t-accent shrink-0 stroke-[1.75]"></i>' +
+      '<span class="block text-sm font-semibold t-text">Edit Laporan</span></span>' +
+      '<i data-lucide="chevron-down" class="w-4 h-4 t-muted shrink-0 transition-transform duration-150 ' + (state.sayaEditReportExpanded ? 'rotate-180' : '') + '"></i></button>' +
+      editReportSubHtml + '</div>' +
+      '<div class="p-4 sm:p-5 space-y-3">' +
+      '<div class="flex items-center gap-2.5"><i data-lucide="palette" class="w-5 h-5 t-accent shrink-0 stroke-[1.75]"></i>' +
+      '<div class="text-sm font-bold t-text">Tema Tampilan</div></div>' +
+      '<div class="grid grid-cols-2 sm:grid-cols-4 gap-2">' + themeHtml + '</div></div>' +
+      '<button type="button" onclick="openFeedbackModalGas()" class="w-full px-4 sm:px-5 py-4 flex items-center justify-between gap-3 text-left t-table-row transition-colors">' +
+      '<span class="flex items-center gap-3 min-w-0"><i data-lucide="message-square-plus" class="w-5 h-5 t-accent shrink-0 stroke-[1.75]"></i>' +
+      '<span class="block text-sm font-semibold t-text">Beri Masukan</span></span>' +
+      (myAccepted > 0 ? '<span class="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-bold rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 shrink-0"><i data-lucide="check-check" class="w-3 h-3"></i><span>' + myAccepted + ' Diterima</span></span>' : '') +
+      '</button>' +
+      ownerInboxRow +
+      manageUsersRow +
+      refreshMasterRow +
+      '</section>' +
+      '<button type="button" onclick="logoutUser()" class="w-full inline-flex items-center justify-center gap-2 px-4 py-3 text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white rounded-xl transition-colors shadow-sm">' +
+      '<i data-lucide="log-out" class="w-4 h-4"></i><span>Keluar / Logout</span></button>' +
+      '</div>';
   }
 
   function countUniqueStoresGas(rows) {
@@ -3282,17 +4529,18 @@
       const pctNum = totalMaster > 0 ? Math.min(100, (c.count / totalMaster) * 100) : 0;
       const pctLabel = pct(c.count, totalMaster);
       return '<div class="glass-card glass-card-hover rounded-xl p-5 flex flex-col justify-between gap-4">' +
-        '<div class="space-y-4">' +
-        '<button type="button" onclick="selectMenu(\'' + c.id + '\')" title="Buka Dashboard ' + c.title + '" class="w-full flex items-center gap-3 min-w-0 text-left group pb-3 border-b t-inner-divider">' +
+        '<div class="space-y-2.5">' +
+        '<button type="button" onclick="selectMenu(\'' + c.id + '\')" title="Buka Dashboard ' + c.title + '" class="w-full flex items-start justify-between gap-2.5 text-left group">' +
+        '<div class="flex items-center gap-3 min-w-0">' +
         '<div class="w-10 h-10 rounded-lg t-badge-soft flex items-center justify-center shrink-0">' +
         '<i data-lucide="' + c.icon + '" class="w-5 h-5"></i></div>' +
-        '<h2 class="text-sm sm:text-base font-bold font-display t-text group-hover:t-accent transition-colors truncate">' + c.title + '</h2></button>' +
-        '<div class="pb-4 border-b t-inner-divider">' +
-        '<div class="flex items-baseline justify-between gap-2">' +
-        '<span class="text-xl font-bold t-text font-mono-tabular">' + c.count + ' <span class="text-xs font-normal t-muted">/ ' + totalMaster + ' Toko</span></span>' +
-        '<span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-bold font-mono-tabular t-badge-soft">' + pctLabel + '</span>' +
-        '</div>' +
+        '<div class="min-w-0">' +
+        '<h2 class="text-sm sm:text-base font-bold font-display t-text group-hover:t-accent transition-colors truncate">' + c.title + '</h2>' +
+        '<div class="text-xs font-mono-tabular t-muted mt-0.5"><strong class="t-text font-bold">' + c.count + '</strong> / ' + totalMaster + ' Toko</div>' +
         '</div></div>' +
+        '<span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-bold font-mono-tabular t-badge-soft shrink-0">' + pctLabel + '</span>' +
+        '</button>' +
+        '</div>' +
         '<div class="grid grid-cols-2 gap-2.5">' +
         '<button type="button" onclick="openFormModal(\'' + c.id + '\', null)" class="w-full btn-sheen inline-flex items-center justify-center gap-1.5 px-3 py-2.5 text-xs sm:text-sm font-semibold t-btn-primary rounded-lg transition-all whitespace-nowrap">' +
         '<i data-lucide="plus" class="w-4 h-4 shrink-0"></i><span>Input Data</span></button>' +
@@ -5587,9 +6835,9 @@
         '</div>' +
         '<div>' +
         '<label for="lhp-pelaku-motif-' + pIdx + '" class="block text-xs font-semibold t-sub mb-1.5">' +
-        (totalP > 1 ? ('VII. Motif Pelaku ' + (pIdx + 1)) : 'VII. Motif') +
+        (totalP > 1 ? ('Motif Pelaku ' + (pIdx + 1)) : 'Motif') +
         ' <span class="t-danger">*</span></label>' +
-        '<textarea id="lhp-pelaku-motif-' + pIdx + '" rows="2" required oninput="setLhpPelakuField(' + pIdx + ',\'motif\',this.value)" placeholder="Isi manual motif pelaku untuk bagian VII. Motif..." class="w-full px-3 py-2 text-sm glass-input rounded-lg">' + esc(pelaku.motif || '') + '</textarea>' +
+        '<textarea id="lhp-pelaku-motif-' + pIdx + '" rows="2" required oninput="setLhpPelakuField(' + pIdx + ',\'motif\',this.value)" placeholder="Isi manual motif pelaku..." class="w-full px-3 py-2 text-sm glass-input rounded-lg">' + esc(pelaku.motif || '') + '</textarea>' +
         '</div></div>';
     }).join('');
   }
@@ -6271,7 +7519,16 @@
   }
 
   window.addEventListener('keydown', function(e) {
-    if (e.key === 'Escape') closeDetailInfoModal();
+    if (e.key === 'Escape') {
+      closeDetailInfoModal();
+      closeInputBottomSheet();
+      closeAvatarPickerModal();
+      closeSayaDetailModal();
+      closeSayaEditPickerModal();
+      closeFeedbackModal();
+      closeOwnerInboxModal();
+      closeMobileBottomMenu();
+    }
   });
 
   window.addEventListener('DOMContentLoaded', function() {
@@ -6289,6 +7546,7 @@
       if (mainEl) mainEl.classList.add('hidden');
       if (loginEl) loginEl.classList.remove('hidden');
       safeCreateIcons();
+      initVantaEffects();
     }
   });
 </script>
