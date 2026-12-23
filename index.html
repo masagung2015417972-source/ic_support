@@ -15,6 +15,8 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/vanta@latest/dist/vanta.net.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js"></script>
   <style>
   :root {
     --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
@@ -864,6 +866,51 @@
       animation: panelSlideFromLeft 0.24s cubic-bezier(0.22, 1, 0.36, 1);
     }
   }
+
+  /* Cropper.js WhatsApp-style profile photo (circle) & cover banner (rectangle) masks */
+  .cropper-mode-avatar .cropper-view-box,
+  .cropper-mode-avatar .cropper-face {
+    border-radius: 50%;
+  }
+
+  .cropper-mode-cover .cropper-view-box,
+  .cropper-mode-cover .cropper-face {
+    border-radius: 0;
+  }
+
+  .cropper-view-box {
+    outline: 2px solid rgba(255, 255, 255, 0.92);
+    outline-color: rgba(255, 255, 255, 0.92);
+    box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.25);
+  }
+
+  .cropper-dashed,
+  .cropper-center,
+  .cropper-line,
+  .cropper-point {
+    display: none !important;
+  }
+
+  .cropper-modal {
+    background-color: rgba(15, 23, 42, 0.72);
+    opacity: 1;
+  }
+
+  .cropper-bg {
+    background-image: none;
+  }
+
+  .avatar-cropper-stage {
+    height: 290px;
+    max-height: 52vh;
+    background-color: #0f172a;
+  }
+
+  .avatar-cropper-stage img {
+    display: block;
+    max-width: 100%;
+    max-height: 100%;
+  }
 </style>
 </head>
 <body class="min-h-screen glass-backdrop t-text antialiased relative overflow-x-hidden">
@@ -1056,50 +1103,95 @@
         </button>
       </div>
       <div class="p-5 space-y-5 overflow-y-auto">
-        <!-- Bagian 1: Foto Profil (Semua User) -->
-        <div class="space-y-3">
-          <div class="text-[11px] font-bold uppercase tracking-wider t-muted">Foto Profil</div>
-          <div class="flex items-center gap-3.5 p-3 rounded-2xl border t-border t-surface-sub">
-            <div id="avatar-picker-preview" class="w-14 h-14 rounded-full overflow-hidden border-2 border-white shadow shrink-0"></div>
-            <div class="flex-1 min-w-0 space-y-1.5">
-              <label id="avatar-gallery-label" class="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold t-btn-primary cursor-pointer transition-opacity">
-                <i data-lucide="camera" class="w-4 h-4 shrink-0"></i>
-                <span id="avatar-gallery-btn-text">Pilih Foto Profil dari Galeri</span>
-                <input id="avatar-gallery-input" type="file" accept="image/*" onchange="handleGalleryAvatarChangeGas(this)" class="hidden" />
-              </label>
-              <p id="avatar-gallery-hint" class="hidden text-[11px] t-muted leading-snug"></p>
+        <!-- Tampilan Utama Edit Profil -->
+        <div id="edit-profile-main-view" class="space-y-5">
+          <!-- Bagian 1: Foto Profil (Semua User) -->
+          <div class="space-y-3">
+            <div class="text-[11px] font-bold uppercase tracking-wider t-muted">Foto Profil</div>
+            <div class="flex items-center gap-3.5 p-3 rounded-2xl border t-border t-surface-sub">
+              <div id="avatar-picker-preview" class="w-14 h-14 rounded-full overflow-hidden border-2 border-white shadow shrink-0"></div>
+              <div class="flex-1 min-w-0 space-y-1.5">
+                <label id="avatar-gallery-label" class="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold t-btn-primary cursor-pointer transition-opacity">
+                  <i data-lucide="camera" class="w-4 h-4 shrink-0"></i>
+                  <span id="avatar-gallery-btn-text">Pilih Foto Profil dari Galeri</span>
+                  <input id="avatar-gallery-input" type="file" accept="image/*" onchange="handleGalleryAvatarChangeGas(this)" class="hidden" />
+                </label>
+                <p id="avatar-gallery-hint" class="hidden text-[11px] t-muted leading-snug"></p>
+              </div>
             </div>
+            <p id="avatar-upload-error" class="hidden text-xs t-danger font-medium"></p>
+            <div id="avatar-picker-grid" class="grid grid-cols-2 gap-3.5 pt-1"></div>
           </div>
-          <p id="avatar-upload-error" class="hidden text-xs t-danger font-medium"></p>
-          <div id="avatar-picker-grid" class="grid grid-cols-2 gap-3.5 pt-1"></div>
+
+          <!-- Bagian 2: Foto Sampul Profil (KHUSUS OWNER) -->
+          <div id="cover-photo-section" class="hidden space-y-3 pt-4 border-t t-border">
+            <div class="flex items-center justify-between gap-2">
+              <div class="text-[11px] font-bold uppercase tracking-wider t-muted">Foto Sampul Profil</div>
+              <span class="px-2 py-0.5 text-[10px] font-bold rounded-full t-owner-badge shrink-0">OWNER</span>
+            </div>
+            <div id="cover-picker-preview" class="hidden relative h-24 rounded-2xl overflow-hidden border t-border shadow-inner bg-slate-900">
+              <div class="absolute inset-0 bg-gradient-to-t from-slate-900/75 via-slate-900/35 to-slate-900/15"></div>
+              <div class="relative z-10 h-full px-3.5 pb-2.5 flex items-end justify-between text-white text-xs font-semibold">
+                <span id="cover-preview-name" class="truncate">-</span>
+                <span class="text-[10px] text-white/85">Pratinjau</span>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <label id="cover-gallery-label" class="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold t-btn-primary cursor-pointer transition-opacity">
+                <i data-lucide="image-plus" class="w-4 h-4 shrink-0"></i>
+                <span id="cover-gallery-btn-text">Pilih Foto Sampul dari Galeri</span>
+                <input id="cover-gallery-input" type="file" accept="image/*" onchange="handleGalleryCoverChangeGas(this)" class="hidden" />
+              </label>
+              <button id="btn-remove-cover" type="button" onclick="handleRemoveCoverPhotoGas()"
+                class="hidden items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white transition-colors">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5 shrink-0"></i>
+                <span>Hapus Foto Sampul</span>
+              </button>
+            </div>
+            <p id="cover-upload-error" class="hidden text-xs t-danger font-medium"></p>
+          </div>
         </div>
 
-        <!-- Bagian 2: Foto Sampul Profil (KHUSUS OWNER) -->
-        <div id="cover-photo-section" class="hidden space-y-3 pt-4 border-t t-border">
-          <div class="flex items-center justify-between gap-2">
-            <div class="text-[11px] font-bold uppercase tracking-wider t-muted">Foto Sampul Profil</div>
-            <span class="px-2 py-0.5 text-[10px] font-bold rounded-full t-owner-badge shrink-0">OWNER</span>
+        <!-- Tampilan Crop & Zoom Interaktif (Profil & Sampul) -->
+        <div id="avatar-cropper-view" class="hidden space-y-4">
+          <div id="avatar-cropper-stage" class="avatar-cropper-stage cropper-mode-avatar w-full rounded-2xl overflow-hidden border t-border relative flex items-center justify-center">
+            <img id="avatar-cropper-image" alt="Pratinjau Potong Foto" class="max-w-full" />
           </div>
-          <div id="cover-picker-preview" class="hidden relative h-24 rounded-2xl overflow-hidden border t-border shadow-inner bg-slate-900">
-            <div class="absolute inset-0 bg-gradient-to-t from-slate-900/75 via-slate-900/35 to-slate-900/15"></div>
-            <div class="relative z-10 h-full px-3.5 pb-2.5 flex items-end justify-between text-white text-xs font-semibold">
-              <span id="cover-preview-name" class="truncate">-</span>
-              <span class="text-[10px] text-white/85">Pratinjau</span>
-            </div>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <label id="cover-gallery-label" class="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold t-btn-primary cursor-pointer transition-opacity">
-              <i data-lucide="image-plus" class="w-4 h-4 shrink-0"></i>
-              <span id="cover-gallery-btn-text">Pilih Foto Sampul dari Galeri</span>
-              <input id="cover-gallery-input" type="file" accept="image/*" onchange="handleGalleryCoverChangeGas(this)" class="hidden" />
-            </label>
-            <button id="btn-remove-cover" type="button" onclick="handleRemoveCoverPhotoGas()"
-              class="hidden items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white transition-colors">
-              <i data-lucide="trash-2" class="w-3.5 h-3.5 shrink-0"></i>
-              <span>Hapus Foto Sampul</span>
+
+          <p id="avatar-cropper-error" class="hidden text-xs t-danger font-medium text-center"></p>
+
+          <div class="flex items-center gap-2 px-0.5">
+            <button type="button" onclick="zoomAvatarCropGas(-0.1)" aria-label="Zoom Out" title="Zoom Out (-)"
+              class="px-2.5 h-9 rounded-xl border t-border t-ghost-btn inline-flex items-center gap-1 text-[11px] font-semibold shrink-0">
+              <i data-lucide="zoom-out" class="w-3.5 h-3.5"></i>
+              <span class="hidden sm:inline">-</span>
+            </button>
+            <input id="avatar-cropper-zoom" type="range" min="0.1" max="3" step="0.01" value="1"
+              oninput="onAvatarZoomSliderGas(this.value)"
+              aria-label="Zoom Foto"
+              class="flex-1 h-1.5 rounded-lg appearance-none cursor-pointer bg-slate-300 dark:bg-slate-600 accent-sky-600 min-w-0" />
+            <button type="button" onclick="zoomAvatarCropGas(0.1)" aria-label="Zoom In" title="Zoom In (+)"
+              class="px-2.5 h-9 rounded-xl border t-border t-ghost-btn inline-flex items-center gap-1 text-[11px] font-semibold shrink-0">
+              <i data-lucide="zoom-in" class="w-3.5 h-3.5"></i>
+              <span class="hidden sm:inline">+</span>
+            </button>
+            <button type="button" onclick="resetAvatarCropGas()" aria-label="Reset Posisi" title="Reset Posisi"
+              class="px-2.5 h-9 rounded-xl border t-border t-ghost-btn inline-flex items-center gap-1 text-[11px] font-semibold shrink-0">
+              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+              <span>Reset Posisi</span>
             </button>
           </div>
-          <p id="cover-upload-error" class="hidden text-xs t-danger font-medium"></p>
+
+          <div class="grid grid-cols-2 gap-2.5 pt-1">
+            <button type="button" onclick="cancelAvatarCropGas()"
+              class="px-4 py-2.5 rounded-xl border t-border t-ghost-btn text-xs font-semibold transition-colors">
+              Batal
+            </button>
+            <button id="btn-save-cropped-avatar" type="button" onclick="saveCroppedAvatarGas()"
+              class="px-4 py-2.5 rounded-xl t-btn-primary text-xs font-semibold transition-opacity">
+              Simpan Potongan
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -2355,60 +2447,223 @@
     showToast(isCustomPhotoAvatarGas(normalized) ? 'Foto profil dari galeri berhasil disimpan.' : 'Karakter profil berhasil diperbarui.', false);
   }
 
-  function handleGalleryAvatarChangeGas(inputEl) {
-    const file = inputEl && inputEl.files ? inputEl.files[0] : null;
-    if (inputEl) inputEl.value = '';
+  var avatarCropperInstance = null;
+  var currentCropMode = 'avatar';
+
+  function destroyAvatarCropperGas() {
+    if (avatarCropperInstance) {
+      try { avatarCropperInstance.destroy(); } catch (e) {}
+      avatarCropperInstance = null;
+    }
+    var imgEl = document.getElementById('avatar-cropper-image');
+    if (imgEl) imgEl.removeAttribute('src');
+    var errEl = document.getElementById('avatar-cropper-error');
+    if (errEl) { errEl.textContent = ''; errEl.classList.add('hidden'); }
+  }
+
+  function setEditProfileModalModeGas(isCropMode, mode) {
+    var mainView = document.getElementById('edit-profile-main-view');
+    var cropView = document.getElementById('avatar-cropper-view');
+    var stageEl = document.getElementById('avatar-cropper-stage');
+    var titleEl = document.querySelector('#avatar-picker-modal h2');
+    var activeMode = mode === 'cover' ? 'cover' : 'avatar';
+    if (isCropMode) {
+      if (stageEl) {
+        stageEl.classList.remove('cropper-mode-avatar', 'cropper-mode-cover');
+        stageEl.classList.add(activeMode === 'cover' ? 'cropper-mode-cover' : 'cropper-mode-avatar');
+      }
+      if (mainView) mainView.classList.add('hidden');
+      if (cropView) cropView.classList.remove('hidden');
+      if (titleEl) titleEl.textContent = activeMode === 'cover' ? 'Potong Foto Sampul' : 'Potong Foto Profil';
+    } else {
+      if (cropView) cropView.classList.add('hidden');
+      if (mainView) mainView.classList.remove('hidden');
+      if (titleEl) titleEl.textContent = 'Edit Profil';
+    }
+  }
+
+  function cancelAvatarCropGas() {
+    destroyAvatarCropperGas();
+    currentCropMode = 'avatar';
+    setEditProfileModalModeGas(false, 'avatar');
+    safeCreateIcons();
+  }
+
+  function zoomAvatarCropGas(delta) {
+    if (!avatarCropperInstance) return;
+    try { avatarCropperInstance.zoom(delta); } catch (e) {}
+  }
+
+  function onAvatarZoomSliderGas(val) {
+    if (!avatarCropperInstance) return;
+    var num = Number(val);
+    if (!isNaN(num)) {
+      try { avatarCropperInstance.zoomTo(num); } catch (e) {}
+    }
+  }
+
+  function resetAvatarCropGas() {
+    if (!avatarCropperInstance) return;
+    try {
+      avatarCropperInstance.reset();
+      var sliderEl = document.getElementById('avatar-cropper-zoom');
+      if (sliderEl) {
+        var imgData = avatarCropperInstance.getImageData();
+        var baseRatio = imgData.naturalWidth > 0 ? imgData.width / imgData.naturalWidth : 1;
+        var minR = Number(sliderEl.min) || 0.05;
+        var maxR = Number(sliderEl.max) || 4;
+        sliderEl.value = String(Math.min(maxR, Math.max(minR, Number(baseRatio.toFixed(3)))));
+      }
+    } catch (e) {}
+  }
+
+  function saveCroppedAvatarGas() {
+    var errEl = document.getElementById('avatar-cropper-error');
+    if (!avatarCropperInstance) {
+      if (errEl) { errEl.textContent = 'Area pemotong foto belum siap. Silakan coba lagi.'; errEl.classList.remove('hidden'); }
+      return;
+    }
+    try {
+      if (currentCropMode === 'cover') {
+        if (!isRealOwnerSessionGas()) {
+          cancelAvatarCropGas();
+          return;
+        }
+        var coverCanvas = avatarCropperInstance.getCroppedCanvas({
+          width: 800,
+          height: 250,
+          fillColor: '#0f172a'
+        });
+        if (!coverCanvas) {
+          if (errEl) { errEl.textContent = 'Gagal memotong foto sampul.'; errEl.classList.remove('hidden'); }
+          return;
+        }
+        var coverDataUrl = coverCanvas.toDataURL('image/jpeg', 0.78);
+        destroyAvatarCropperGas();
+        currentCropMode = 'avatar';
+        setEditProfileModalModeGas(false, 'avatar');
+        saveProfileCoverGas(coverDataUrl);
+        syncCoverSectionModalGas();
+        safeCreateIcons();
+        if (state.activeMenu === 'SAYA') render();
+        showToast('Foto sampul profil berhasil diperbarui.', false);
+      } else {
+        var avatarCanvas = avatarCropperInstance.getCroppedCanvas({
+          width: 200,
+          height: 200,
+          fillColor: '#ffffff'
+        });
+        if (!avatarCanvas) {
+          if (errEl) { errEl.textContent = 'Gagal memotong foto.'; errEl.classList.remove('hidden'); }
+          return;
+        }
+        var avatarDataUrl = avatarCanvas.toDataURL('image/jpeg', 0.8);
+        destroyAvatarCropperGas();
+        currentCropMode = 'avatar';
+        setEditProfileModalModeGas(false, 'avatar');
+        selectUserAvatar(avatarDataUrl);
+      }
+    } catch (err) {
+      if (errEl) { errEl.textContent = 'Gagal menyimpan hasil potongan foto.'; errEl.classList.remove('hidden'); }
+    }
+  }
+
+  function openImageCropper(file, mode) {
+    var activeMode = mode === 'cover' ? 'cover' : 'avatar';
+    if (activeMode === 'cover' && !isRealOwnerSessionGas()) return;
     if (!file) return;
-    const errEl = document.getElementById('avatar-upload-error');
-    const lblEl = document.getElementById('avatar-gallery-label');
-    const txtEl = document.getElementById('avatar-gallery-btn-text');
-    const showErr = function(msg) {
+    var errEl = document.getElementById(activeMode === 'cover' ? 'cover-upload-error' : 'avatar-upload-error');
+    var lblEl = document.getElementById(activeMode === 'cover' ? 'cover-gallery-label' : 'avatar-gallery-label');
+    var txtEl = document.getElementById(activeMode === 'cover' ? 'cover-gallery-btn-text' : 'avatar-gallery-btn-text');
+    var defaultLabel = activeMode === 'cover' ? 'Pilih Foto Sampul dari Galeri' : 'Pilih Foto Profil dari Galeri';
+    var showErr = function(msg) {
       if (errEl) { errEl.textContent = msg; errEl.classList.remove('hidden'); }
       if (lblEl) lblEl.classList.remove('opacity-70', 'pointer-events-none');
-      if (txtEl) txtEl.textContent = 'Pilih Foto dari Galeri';
+      if (txtEl) txtEl.textContent = defaultLabel;
     };
     if (errEl) { errEl.textContent = ''; errEl.classList.add('hidden'); }
     if (file.type && file.type.indexOf('image/') !== 0) {
       showErr('Pilih file gambar yang valid (JPG, PNG, WebP, dll).');
       return;
     }
+    if (typeof window.Cropper !== 'function') {
+      showErr('Library Cropper.js gagal dimuat. Periksa koneksi internet Anda.');
+      return;
+    }
     if (lblEl) lblEl.classList.add('opacity-70', 'pointer-events-none');
-    if (txtEl) txtEl.textContent = 'Memproses Foto...';
-    const reader = new FileReader();
+    if (txtEl) txtEl.textContent = 'Membuka Foto...';
+    var reader = new FileReader();
     reader.onerror = function() { showErr('Gagal membaca file foto.'); };
     reader.onload = function() {
-      const result = typeof reader.result === 'string' ? reader.result : '';
+      var result = typeof reader.result === 'string' ? reader.result : '';
+      if (lblEl) lblEl.classList.remove('opacity-70', 'pointer-events-none');
+      if (txtEl) txtEl.textContent = defaultLabel;
       if (!result) { showErr('Isi file foto tidak valid.'); return; }
-      const img = new Image();
-      img.onerror = function() { showErr('Gambar tidak dapat dimuat.'); };
-      img.onload = function() {
+      destroyAvatarCropperGas();
+      currentCropMode = activeMode;
+      setEditProfileModalModeGas(true, activeMode);
+      safeCreateIcons();
+      var imgEl = document.getElementById('avatar-cropper-image');
+      var sliderEl = document.getElementById('avatar-cropper-zoom');
+      var cropErrEl = document.getElementById('avatar-cropper-error');
+      if (!imgEl) { showErr('Elemen pratinjau pemotong tidak ditemukan.'); return; }
+      imgEl.onload = function() {
+        imgEl.onload = null;
         try {
-          const width = img.naturalWidth || img.width;
-          const height = img.naturalHeight || img.height;
-          if (!width || !height) { showErr('Dimensi gambar tidak valid.'); return; }
-          const size = 200;
-          const minSide = Math.min(width, height);
-          const sx = (width - minSide) / 2;
-          const sy = (height - minSide) / 2;
-          const canvas = document.createElement('canvas');
-          canvas.width = size;
-          canvas.height = size;
-          const ctx = canvas.getContext('2d');
-          if (!ctx) { showErr('Canvas tidak didukung pada browser ini.'); return; }
-          ctx.fillStyle = '#ffffff';
-          ctx.fillRect(0, 0, size, size);
-          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
-          const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
-          if (lblEl) lblEl.classList.remove('opacity-70', 'pointer-events-none');
-          if (txtEl) txtEl.textContent = 'Pilih Foto Profil dari Galeri';
-          selectUserAvatar(dataUrl);
+          avatarCropperInstance = new window.Cropper(imgEl, {
+            aspectRatio: activeMode === 'cover' ? (16 / 5) : 1,
+            viewMode: 1,
+            dragMode: 'move',
+            autoCropArea: activeMode === 'cover' ? 0.96 : 0.9,
+            guides: false,
+            center: false,
+            cropBoxMovable: false,
+            cropBoxResizable: false,
+            toggleDragModeOnDblclick: false,
+            background: false,
+            ready: function() {
+              try {
+                if (!avatarCropperInstance || !sliderEl) return;
+                var imgData = avatarCropperInstance.getImageData();
+                var baseRatio = imgData.naturalWidth > 0 ? imgData.width / imgData.naturalWidth : 1;
+                var minR = Math.max(0.05, Number((baseRatio * 0.5).toFixed(3)));
+                var maxR = Math.max(minR + 1, Number((baseRatio * 4).toFixed(3)));
+                sliderEl.min = String(minR);
+                sliderEl.max = String(maxR);
+                sliderEl.step = '0.01';
+                sliderEl.value = String(Math.min(maxR, Math.max(minR, Number(baseRatio.toFixed(3)))));
+              } catch (e) {}
+            },
+            zoom: function(ev) {
+              if (sliderEl && ev && ev.detail && typeof ev.detail.ratio === 'number') {
+                sliderEl.value = String(Number(ev.detail.ratio.toFixed(3)));
+              }
+            }
+          });
         } catch (err) {
-          showErr('Gagal memproses dan memperkecil foto.');
+          if (cropErrEl) {
+            cropErrEl.textContent = 'Gagal menginisialisasi pemotong foto.';
+            cropErrEl.classList.remove('hidden');
+          }
         }
       };
-      img.src = result;
+      imgEl.onerror = function() {
+        imgEl.onerror = null;
+        if (cropErrEl) {
+          cropErrEl.textContent = 'Gambar tidak dapat dimuat.';
+          cropErrEl.classList.remove('hidden');
+        }
+      };
+      imgEl.src = result;
     };
     reader.readAsDataURL(file);
+  }
+
+  function handleGalleryAvatarChangeGas(inputEl) {
+    var file = inputEl && inputEl.files ? inputEl.files[0] : null;
+    if (inputEl) inputEl.value = '';
+    if (!file) return;
+    openImageCropper(file, 'avatar');
   }
 
   var PROFILE_COVER_KEY = 'ic_profile_cover';
@@ -2482,58 +2737,7 @@
     var file = inputEl && inputEl.files ? inputEl.files[0] : null;
     if (inputEl) inputEl.value = '';
     if (!file) return;
-    var errEl = document.getElementById('cover-upload-error');
-    var lblEl = document.getElementById('cover-gallery-label');
-    var txtEl = document.getElementById('cover-gallery-btn-text');
-    var showErr = function(msg) {
-      if (errEl) { errEl.textContent = msg; errEl.classList.remove('hidden'); }
-      if (lblEl) lblEl.classList.remove('opacity-70', 'pointer-events-none');
-      if (txtEl) txtEl.textContent = 'Pilih Foto Sampul dari Galeri';
-    };
-    if (errEl) { errEl.textContent = ''; errEl.classList.add('hidden'); }
-    if (file.type && file.type.indexOf('image/') !== 0) {
-      showErr('Pilih file gambar yang valid (JPG, PNG, WebP, dll).');
-      return;
-    }
-    if (lblEl) lblEl.classList.add('opacity-70', 'pointer-events-none');
-    if (txtEl) txtEl.textContent = 'Mengompres Sampul...';
-    var reader = new FileReader();
-    reader.onerror = function() { showErr('Gagal membaca file foto sampul.'); };
-    reader.onload = function() {
-      var result = typeof reader.result === 'string' ? reader.result : '';
-      if (!result) { showErr('Isi file foto sampul tidak valid.'); return; }
-      var img = new Image();
-      img.onerror = function() { showErr('Gambar sampul tidak dapat dimuat.'); };
-      img.onload = function() {
-        try {
-          var origW = img.naturalWidth || img.width;
-          var origH = img.naturalHeight || img.height;
-          if (!origW || !origH) { showErr('Dimensi gambar sampul tidak valid.'); return; }
-          var maxW = 600;
-          var targetW = origW > maxW ? maxW : origW;
-          var targetH = Math.max(1, Math.round((origH / origW) * targetW));
-          var canvas = document.createElement('canvas');
-          canvas.width = targetW;
-          canvas.height = targetH;
-          var ctx = canvas.getContext('2d');
-          if (!ctx) { showErr('Canvas tidak didukung pada browser ini.'); return; }
-          ctx.fillStyle = '#0f172a';
-          ctx.fillRect(0, 0, targetW, targetH);
-          ctx.drawImage(img, 0, 0, origW, origH, 0, 0, targetW, targetH);
-          var dataUrl = canvas.toDataURL('image/jpeg', 0.75);
-          saveProfileCoverGas(dataUrl);
-          if (lblEl) lblEl.classList.remove('opacity-70', 'pointer-events-none');
-          if (txtEl) txtEl.textContent = 'Pilih Foto Sampul dari Galeri';
-          syncCoverSectionModalGas();
-          if (state.activeMenu === 'SAYA') render();
-          showToast('Foto sampul profil berhasil diperbarui.', false);
-        } catch (err) {
-          showErr('Gagal memproses dan mengompres foto sampul.');
-        }
-      };
-      img.src = result;
-    };
-    reader.readAsDataURL(file);
+    openImageCropper(file, 'cover');
   }
 
   function handleRemoveCoverPhotoGas() {
@@ -2545,6 +2749,8 @@
   }
 
   function openAvatarPickerModal() {
+    destroyAvatarCropperGas();
+    setEditProfileModalModeGas(false);
     const errEl = document.getElementById('avatar-upload-error');
     if (errEl) { errEl.textContent = ''; errEl.classList.add('hidden'); }
     const hasCustom = isCustomPhotoAvatarGas(state.avatarId);
@@ -2553,13 +2759,8 @@
     if (previewEl) previewEl.innerHTML = getAvatarSvgGas(state.avatarId);
     const hintEl = document.getElementById('avatar-gallery-hint');
     if (hintEl) {
-      if (hasCustom) {
-        hintEl.textContent = 'Foto galeri sedang aktif. Pilih ulang untuk mengganti.';
-        hintEl.classList.remove('hidden');
-      } else {
-        hintEl.textContent = '';
-        hintEl.classList.add('hidden');
-      }
+      hintEl.textContent = '';
+      hintEl.classList.add('hidden');
     }
     const grid = document.getElementById('avatar-picker-grid');
     if (grid) {
@@ -2580,6 +2781,8 @@
   }
 
   function closeAvatarPickerModal() {
+    destroyAvatarCropperGas();
+    setEditProfileModalModeGas(false);
     const modal = document.getElementById('avatar-picker-modal');
     if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
   }
