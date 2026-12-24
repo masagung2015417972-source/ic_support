@@ -2819,12 +2819,13 @@
   function openInputBottomSheet() {
     const listEl = document.getElementById('input-bottom-sheet-list');
     const totalMaster = state.daftarToko.length;
+    const lhpTotal = getLhpTotalStoresGas(state.daftarToko);
     const mods = [
-      { id: 'DVR', title: 'SOP DVR', icon: 'shield-alert', count: countUniqueStoresGas(state.dvr) },
-      { id: 'BRANKAS', title: 'SO Brankas', icon: 'vault', count: countUniqueStoresGas(state.brankas) },
-      { id: 'NBR', title: 'Barang Rusak (NBR)', icon: 'package-x', count: countUniqueStoresGas(state.nbr) },
-      { id: 'AKTIVA', title: 'SO Aktiva', icon: 'clipboard-check', count: countUniqueStoresGas(state.aktiva) },
-      { id: 'LHP', title: 'Input LHP', icon: 'file-text', count: countUniqueStoresGas(state.lhp) }
+      { id: 'DVR', title: 'SOP DVR', icon: 'shield-alert', count: countUniqueStoresGas(state.dvr), target: totalMaster },
+      { id: 'BRANKAS', title: 'SO Brankas', icon: 'vault', count: countUniqueStoresGas(state.brankas), target: totalMaster },
+      { id: 'NBR', title: 'Barang Rusak (NBR)', icon: 'package-x', count: countUniqueStoresGas(state.nbr), target: totalMaster },
+      { id: 'AKTIVA', title: 'SO Aktiva', icon: 'clipboard-check', count: countUniqueStoresGas(state.aktiva), target: totalMaster },
+      { id: 'LHP', title: 'Input LHP', icon: 'file-text', count: countUniqueStoresGas(state.lhp), target: lhpTotal }
     ];
     if (listEl) {
       listEl.innerHTML = mods.map(function(m) {
@@ -2832,8 +2833,8 @@
           '<div class="flex items-center gap-3 min-w-0">' +
           '<div class="w-11 h-11 rounded-xl t-badge-soft flex items-center justify-center shrink-0"><i data-lucide="' + m.icon + '" class="w-5 h-5"></i></div>' +
           '<div class="min-w-0"><div class="text-sm font-bold font-display t-text truncate">' + esc(m.title) + '</div>' +
-          '<div class="text-xs font-mono-tabular t-muted mt-0.5"><strong class="t-text font-semibold">' + m.count + '</strong> / ' + totalMaster + ' Toko</div></div></div>' +
-          '<div class="flex items-center gap-2 shrink-0"><span class="px-2 py-0.5 rounded-md t-badge-soft text-xs font-bold font-mono-tabular">' + pct(m.count, totalMaster) + '</span>' +
+          '<div class="text-xs font-mono-tabular t-muted mt-0.5"><strong class="t-text font-semibold">' + m.count + '</strong> / ' + m.target + ' Toko</div></div></div>' +
+          '<div class="flex items-center gap-2 shrink-0"><span class="px-2 py-0.5 rounded-md t-badge-soft text-xs font-bold font-mono-tabular">' + pct(m.count, m.target) + '</span>' +
           '<i data-lucide="chevron-right" class="w-4 h-4 t-muted"></i></div></button>';
       }).join('');
     }
@@ -3275,7 +3276,7 @@
       themeSubHtml + '</div>';
 
     document.getElementById('drawer-nav-items').innerHTML =
-      sayaHtml + dashHeaderHtml + subHtml + '</div>' + inputBtnHtml + editHtml + themeHtml;
+      sayaHtml + inputBtnHtml + dashHeaderHtml + subHtml + '</div>' + editHtml + themeHtml;
     safeCreateIcons();
   }
 
@@ -4557,8 +4558,9 @@
       if (subEl) subEl.textContent = allEntries.length + ' entri laporan';
     } else {
       var modUnique = countUniqueStoresGas(source.map(function(e) { return e.record; }));
+      var modTarget = key === 'LHP' ? getLhpTotalStoresGas(state.daftarToko) : totalMaster;
       if (titleEl) titleEl.textContent = 'Detail ' + (meta ? meta.label : key);
-      if (subEl) subEl.textContent = modUnique + ' / ' + totalMaster + ' toko (' + pct(modUnique, totalMaster) + ')';
+      if (subEl) subEl.textContent = modUnique + ' / ' + modTarget + ' toko (' + pct(modUnique, modTarget) + ')';
     }
     var filtered = q ? source.filter(function(e) {
       return [e.modLabel, e.record['KODE TOKO'], e.record['NAMA TOKO'], e.record['ID'], e.record['NOMOR']].some(function(v) {
@@ -5130,6 +5132,7 @@
     const myLhp = byMod.LHP;
     const allMy = [].concat(myDvr, myBrankas, myNbr, myAktiva, myLhp);
     const totalMaster = (state.daftarToko || []).length;
+    const lhpTotal = getLhpTotalStoresGas(state.daftarToko);
     const totalUnique = countUniqueStoresGas(allMy);
     const totalReports = allMy.length;
     const pctLabel = pct(totalUnique, totalMaster);
@@ -5144,7 +5147,10 @@
 
     const metaList = getSayaModuleMetaGas();
     const mods = metaList.map(function(m) {
-      return Object.assign({}, m, { count: countUniqueStoresGas(byMod[m.id] || []) });
+      return Object.assign({}, m, {
+        count: countUniqueStoresGas(byMod[m.id] || []),
+        targetTotal: m.id === 'LHP' ? lhpTotal : totalMaster
+      });
     });
 
     const themeChoices = [
@@ -5193,9 +5199,10 @@
       : '';
 
     const modsHtml = mods.map(function(m) {
-      const mPct = totalMaster > 0 ? (m.count / totalMaster) * 100 : 0;
+      const mTarget = m.targetTotal;
+      const mPct = mTarget > 0 ? (m.count / mTarget) * 100 : 0;
       const mPctClamped = Math.min(100, Math.max(0, mPct));
-      const mPctLabel = pct(m.count, totalMaster);
+      const mPctLabel = pct(m.count, mTarget);
       return '<button type="button" onclick="openSayaDetailModal(\'' + m.id + '\')" class="last:col-span-2 sm:last:col-span-1 rounded-xl t-surface-sub px-3 py-2.5 text-left hover:opacity-90 transition-opacity flex flex-col gap-2">' +
         '<div class="flex items-center justify-between gap-2 w-full">' +
         '<span class="flex items-center gap-1.5 min-w-0">' +
@@ -5204,7 +5211,7 @@
         '<span class="px-1.5 py-0.5 rounded-md t-badge-soft text-[10px] font-bold font-mono-tabular shrink-0">' + mPctLabel + '</span></div>' +
         '<div class="flex items-baseline gap-1 font-mono-tabular">' +
         '<span class="text-base font-bold t-text leading-none">' + m.count + '</span>' +
-        '<span class="text-[10px] t-muted leading-none">/ ' + totalMaster + ' toko</span></div>' +
+        '<span class="text-[10px] t-muted leading-none">/ ' + mTarget + ' toko</span></div>' +
         '<div class="h-1.5 w-full rounded-full t-progress-track overflow-hidden">' +
         '<div class="h-full rounded-full t-progress-fill transition-all duration-300" style="width:' + mPctClamped + '%"></div></div></button>';
     }).join('');
@@ -5285,19 +5292,67 @@
     return set.size;
   }
 
+  function getLhpTotalStoresGas(stores) {
+    if (!Array.isArray(stores) || stores.length === 0) return 0;
+    var colKey = null;
+    for (var i = 0; i < stores.length; i++) {
+      var row = stores[i];
+      if (!row || typeof row !== 'object') continue;
+      var keys = Object.keys(row);
+      for (var k = 0; k < keys.length; k++) {
+        if (keys[k].replace(/\s+/g, ' ').trim().toUpperCase() === 'JLH TOKO ADA TAGIHAN') {
+          colKey = keys[k];
+          break;
+        }
+      }
+      if (colKey) break;
+    }
+    if (!colKey) return stores.length;
+
+    var truthy = { 'ADA': 1, 'YA': 1, 'Y': 1, 'YES': 1, 'TRUE': 1, 'V': 1, '✓': 1, '✔': 1, 'ADA TAGIHAN': 1 };
+    var nonEmptyCount = 0;
+    var truthyCount = 0;
+    var nums = [];
+    for (var j = 0; j < stores.length; j++) {
+      var raw = stores[j] ? stores[j][colKey] : null;
+      if (raw === null || raw === undefined) continue;
+      var str = String(raw).trim();
+      if (!str || str === '-') continue;
+      nonEmptyCount++;
+      var upper = str.toUpperCase().replace(/\s+/g, ' ');
+      if (truthy[upper]) truthyCount++;
+      var cleaned = str.replace(/\s+/g, '').replace(/[.,](?=\d{3}(?:\D|$))/g, '').replace(',', '.');
+      var n = Number(cleaned);
+      if (!isNaN(n) && isFinite(n)) nums.push(n);
+    }
+    if (nonEmptyCount === 0) return 0;
+    if (nums.length > 0) {
+      var pos = nums.filter(function(x) { return x > 0; });
+      if (pos.length === 0) return 0;
+      if (pos.length === 1) return Math.round(pos[0]);
+      var allSame = pos.every(function(x) { return x === pos[0]; });
+      if (allSame && pos[0] > 1) return Math.round(pos[0]);
+      var allBinary = nums.every(function(x) { return x === 0 || x === 1; });
+      if (allBinary) return pos.length;
+      return Math.round(pos.reduce(function(a, b) { return a + b; }, 0));
+    }
+    return truthyCount;
+  }
+
   function renderHome(el) {
     const totalMaster = state.daftarToko.length;
+    const lhpTotal = getLhpTotalStoresGas(state.daftarToko);
     const cards = [
-      { id: 'DVR', title: 'SOP DVR', icon: 'shield-alert', count: countUniqueStoresGas(state.dvr) },
-      { id: 'BRANKAS', title: 'SO BRANKAS', icon: 'vault', count: countUniqueStoresGas(state.brankas) },
-      { id: 'NBR', title: 'BARANG RUSAK (NBR)', icon: 'package-x', count: countUniqueStoresGas(state.nbr) },
-      { id: 'AKTIVA', title: 'SO AKTIVA', icon: 'clipboard-check', count: countUniqueStoresGas(state.aktiva) },
-      { id: 'LHP', title: 'INPUT LHP', icon: 'file-text', count: countUniqueStoresGas(state.lhp) }
+      { id: 'DVR', title: 'SOP DVR', icon: 'shield-alert', count: countUniqueStoresGas(state.dvr), target: totalMaster },
+      { id: 'BRANKAS', title: 'SO BRANKAS', icon: 'vault', count: countUniqueStoresGas(state.brankas), target: totalMaster },
+      { id: 'NBR', title: 'BARANG RUSAK (NBR)', icon: 'package-x', count: countUniqueStoresGas(state.nbr), target: totalMaster },
+      { id: 'AKTIVA', title: 'SO AKTIVA', icon: 'clipboard-check', count: countUniqueStoresGas(state.aktiva), target: totalMaster },
+      { id: 'LHP', title: 'INPUT LHP', icon: 'file-text', count: countUniqueStoresGas(state.lhp), target: lhpTotal }
     ];
 
     const cardsHtml = cards.map(function(c) {
-      const pctNum = totalMaster > 0 ? Math.min(100, (c.count / totalMaster) * 100) : 0;
-      const pctLabel = pct(c.count, totalMaster);
+      const pctNum = c.target > 0 ? Math.min(100, (c.count / c.target) * 100) : 0;
+      const pctLabel = pct(c.count, c.target);
       return '<div class="glass-card glass-card-hover rounded-xl p-5 flex flex-col justify-between gap-4">' +
         '<div class="space-y-2.5">' +
         '<button type="button" onclick="selectMenu(\'' + c.id + '\')" title="Buka Dashboard ' + c.title + '" class="w-full flex items-start justify-between gap-2.5 text-left group">' +
@@ -5306,7 +5361,7 @@
         '<i data-lucide="' + c.icon + '" class="w-5 h-5"></i></div>' +
         '<div class="min-w-0">' +
         '<h2 class="text-sm sm:text-base font-bold font-display t-text group-hover:t-accent transition-colors truncate">' + c.title + '</h2>' +
-        '<div class="text-xs font-mono-tabular t-muted mt-0.5"><strong class="t-text font-bold">' + c.count + '</strong> / ' + totalMaster + ' Toko</div>' +
+        '<div class="text-xs font-mono-tabular t-muted mt-0.5"><strong class="t-text font-bold">' + c.count + '</strong> / ' + c.target + ' Toko</div>' +
         '</div></div>' +
         '<span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-bold font-mono-tabular t-badge-soft shrink-0">' + pctLabel + '</span>' +
         '</button>' +
