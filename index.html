@@ -1258,9 +1258,9 @@
 
   <!-- MODAL PASSWORD DVR (KHUSUS OWNER & NIP TERDAFTAR) -->
   <div id="dvr-password-modal" onclick="if(event.target===this)closeDvrPasswordModal();" role="dialog" aria-modal="true" aria-label="Password DVR"
-    class="hidden fixed inset-0 z-50 items-center justify-center p-4 bg-slate-950/60 backdrop-blur-[2px]">
-    <div class="w-full max-w-5xl max-h-[88vh] glass-modal-panel rounded-2xl border t-border overflow-hidden shadow-2xl flex flex-col">
-      <div class="px-5 py-4 border-b t-border flex items-center justify-between gap-3 shrink-0">
+    class="hidden fixed inset-y-0 left-0 right-0 lg:left-64 z-[60] items-center justify-center p-3 sm:p-4 lg:p-6 bg-slate-950/60 backdrop-blur-[2px]">
+    <div class="w-full max-w-4xl max-h-[85vh] glass-modal-panel rounded-2xl border t-border overflow-hidden shadow-2xl flex flex-col">
+      <div class="px-4 py-3 border-b t-border flex items-center justify-between gap-3 shrink-0">
         <div class="flex items-center gap-2.5 min-w-0">
           <button id="dvr-pwd-back-btn" type="button" onclick="selectDvrPasswordRole(null)" aria-label="Kembali ke pilihan user" class="hidden p-1.5 rounded-lg t-ghost-btn shrink-0">
             <i data-lucide="arrow-left" class="w-4 h-4"></i>
@@ -2978,7 +2978,7 @@
       editPop.innerHTML =
         '<div class="px-2.5 pt-1 pb-1 text-[10px] font-bold uppercase tracking-wider t-muted">Edit Laporan</div>' +
         subMenus.map(function(sm) {
-          const cnt = getAllRowsByModGas(sm.id).length;
+          const cnt = getEditableRowsByModGas(sm.id).length;
           return '<button type="button" onclick="closeMobileBottomMenu();openSayaEditPickerModal(\'' + sm.id + '\');" class="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-left text-xs t-subnav-idle font-medium transition-all">' +
             '<span class="flex items-center gap-2.5 min-w-0">' +
             '<i data-lucide="' + sm.icon + '" class="w-4 h-4 shrink-0 t-accent"></i>' +
@@ -3231,7 +3231,7 @@
     const editSubHtml = state.editExpanded
       ? '<div class="pl-3 ml-5 border-l t-border space-y-1 py-1">' +
         subMenus.map(function(sm) {
-          const cnt = getAllRowsByModGas(sm.id).length;
+          const cnt = getEditableRowsByModGas(sm.id).length;
           return '<button type="button" onclick="openSayaEditPickerModal(\'' + sm.id + '\')" class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-left text-xs t-subnav-idle font-medium transition-all">' +
             '<span class="flex items-center gap-2.5 min-w-0">' +
             '<i data-lucide="' + sm.icon + '" class="w-4 h-4 shrink-0 t-accent"></i>' +
@@ -4400,6 +4400,30 @@
     return [];
   }
 
+  function getPicFieldsForEditGas(mod) {
+    if (mod === 'BRANKAS') return ['PIC SO KAS', 'PIC'];
+    if (mod === 'AKTIVA') return ['PIC IC', 'PIC'];
+    if (mod === 'LHP') return ['PIC', 'PETUGAS'];
+    return ['PIC'];
+  }
+
+  function canUserEditRecordGas(mod, row) {
+    if (!state.session) return false;
+    var userNip = String(state.session.nip || '').trim();
+    if (state.isOwner && userNip === OWNER_NIP) return true;
+    if (!row) return false;
+    var tokens = [state.session.pic, state.session.nama, state.session.nip]
+      .map(function(v) { return String(v || '').trim().toUpperCase(); })
+      .filter(Boolean);
+    return recordMatchesUserGas(row, getPicFieldsForEditGas(mod), tokens);
+  }
+
+  function getEditableRowsByModGas(mod) {
+    return getAllRowsByModGas(mod).filter(function(r) {
+      return canUserEditRecordGas(mod, r);
+    });
+  }
+
   function getUserFilteredByModGas() {
     const sess = state.session || { nip: '', nama: '', pic: '' };
     const tokens = [sess.pic, sess.nama, sess.nip]
@@ -4443,7 +4467,7 @@
     var meta = metaList.find(function(m) { return m.id === mod; }) || { id: mod, label: mod, dateField: 'TGL KUNJUNGAN' };
     var inp = document.getElementById('saya-edit-picker-search');
     var q = inp ? String(inp.value || '').trim().toUpperCase() : '';
-    var rows = getAllRowsByModGas(mod);
+    var rows = getEditableRowsByModGas(mod);
     var filtered = q ? rows.filter(function(r) {
       return [r['KODE TOKO'], r['NAMA TOKO'], r['ID'], r['NOMOR'], r['PIC'], r['PIC SO KAS'], r['PIC IC']].some(function(v) {
         return String(v || '').toUpperCase().indexOf(q) > -1;
@@ -4456,7 +4480,7 @@
     if (subEl) subEl.textContent = filtered.length + ' laporan ditemukan';
     if (!listEl) return;
     if (filtered.length === 0) {
-      listEl.innerHTML = '<div class="text-center py-10 text-xs t-muted">Tidak ada laporan yang cocok untuk diedit.</div>';
+      listEl.innerHTML = '<div class="text-center py-10 text-xs t-muted">Tidak ada laporan dengan PIC Anda yang dapat diedit.</div>';
       return;
     }
     window._sayaEditPickerRows = filtered;
@@ -4476,8 +4500,13 @@
 
   function editFromSayaPicker(mod, idx) {
     var rec = (window._sayaEditPickerRows || [])[idx];
+    if (!rec) return;
+    if (!canUserEditRecordGas(mod, rec)) {
+      showToast('Akses ditolak: Anda hanya dapat mengedit laporan dengan PIC Anda sendiri.', true);
+      return;
+    }
     closeSayaEditPickerModal();
-    if (rec) openFormModal(mod, rec);
+    openFormModal(mod, rec);
   }
 
   function openSayaDetailModal(key) {
@@ -4575,6 +4604,7 @@
     listEl.innerHTML = filtered.map(function(e, idx) {
       var recId = String(e.record['ID'] || e.record['NOMOR'] || idx);
       var tgl = String(e.record[e.dateField] || '-');
+      var canEdit = canUserEditRecordGas(e.mod, e.record);
       return '<div class="rounded-xl t-surface-sub p-3.5 flex items-center justify-between gap-3">' +
         '<div class="min-w-0">' +
         '<div class="flex items-center gap-2 flex-wrap"><span class="px-1.5 py-0.5 rounded-md t-badge-soft text-[10px] font-bold">' + esc(e.modLabel) + '</span>' +
@@ -4582,14 +4612,20 @@
         '<span class="text-xs t-muted font-mono-tabular">' + esc(tgl) + '</span></div>' +
         '<div class="text-sm font-semibold t-text truncate mt-1">' + esc(e.record['NAMA TOKO'] || '-') + '</div>' +
         '<div class="text-[11px] t-muted font-mono-tabular truncate">ID: ' + esc(recId) + '</div></div>' +
-        '<button type="button" onclick="editFromSayaDetail(' + idx + ')" class="px-3 py-1.5 rounded-lg text-xs font-semibold t-btn-edit shrink-0">Edit</button></div>';
+        (canEdit ? '<button type="button" onclick="editFromSayaDetail(' + idx + ')" class="px-3 py-1.5 rounded-lg text-xs font-semibold t-btn-edit shrink-0">Edit</button>' : '') +
+        '</div>';
     }).join('');
   }
 
   function editFromSayaDetail(idx) {
     var entry = (window._sayaDetailEntries || [])[idx];
+    if (!entry) return;
+    if (!canUserEditRecordGas(entry.mod, entry.record)) {
+      showToast('Akses ditolak: Anda hanya dapat mengedit laporan dengan PIC Anda sendiri.', true);
+      return;
+    }
     closeSayaDetailModal();
-    if (entry) openFormModal(entry.mod, entry.record);
+    openFormModal(entry.mod, entry.record);
   }
 
   const DVR_PWD_ALLOWED_NIPS_GAS = {
@@ -4755,7 +4791,7 @@
     var asOpts = Object.keys(asSet).sort();
 
     bodyEl.innerHTML =
-      '<div class="px-5 py-3.5 border-b t-border space-y-3 shrink-0">' +
+      '<div class="px-4 py-3 border-b t-border space-y-2.5 shrink-0">' +
       '<div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">' +
       '<div class="sm:col-span-5"><label class="block text-[11px] font-medium t-sub mb-1">Filter Kode / Nama Toko</label>' +
       '<div class="relative flex items-center"><i data-lucide="search" class="w-3.5 h-3.5 t-muted absolute left-3 pointer-events-none"></i>' +
@@ -4774,7 +4810,7 @@
       '<button id="dvr-pwd-copy-btn" type="button" onclick="copyDvrPasswordsGas()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold t-ghost-btn"><i data-lucide="copy" class="w-3.5 h-3.5"></i><span>Salin Rapi</span></button>' +
       '<button id="dvr-pwd-jpg-btn" type="button" onclick="downloadDvrPasswordsJpegGas()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold t-btn-primary"><i data-lucide="download" class="w-3.5 h-3.5"></i><span>Download JPEG</span></button>' +
       '</div></div>' +
-      '<div id="dvr-pwd-table-wrap" class="p-4 overflow-auto flex-1"></div>';
+      '<div id="dvr-pwd-table-wrap" class="p-3 sm:p-4 overflow-auto flex-1"></div>';
 
     renderDvrPasswordTableOnlyGas();
     safeCreateIcons();
@@ -4798,24 +4834,24 @@
     }
 
     var isAll = state.dvrPwdRole === 'ALL';
-    wrapEl.innerHTML = '<div class="overflow-x-auto border t-border rounded-xl"><table class="w-full text-left border-collapse text-xs"><thead>' +
-      '<tr class="t-table-head border-b t-border text-[11px] font-semibold t-muted uppercase">' +
-      '<th class="px-3 py-2.5 whitespace-nowrap">Kode Toko</th>' +
-      '<th class="px-3 py-2.5 whitespace-nowrap">Nama Toko</th>' +
-      '<th class="px-3 py-2.5 whitespace-nowrap">AM</th>' +
-      '<th class="px-3 py-2.5 whitespace-nowrap">AS</th>' +
-      '<th class="px-3 py-2.5 whitespace-nowrap">User</th>' +
-      '<th class="px-3 py-2.5 whitespace-nowrap">Password</th></tr></thead>' +
+    wrapEl.innerHTML = '<div class="overflow-x-auto border t-border rounded-xl"><table class="w-full text-left border-collapse text-[11px] sm:text-xs"><thead>' +
+      '<tr class="t-table-head border-b t-border text-[10px] sm:text-[11px] font-semibold t-muted uppercase">' +
+      '<th class="px-2.5 py-2 whitespace-nowrap">Kode Toko</th>' +
+      '<th class="px-2.5 py-2 whitespace-nowrap">Nama Toko</th>' +
+      '<th class="px-2.5 py-2 whitespace-nowrap">AM</th>' +
+      '<th class="px-2.5 py-2 whitespace-nowrap">AS</th>' +
+      '<th class="px-2.5 py-2 whitespace-nowrap">User</th>' +
+      '<th class="px-2.5 py-2 whitespace-nowrap">Password</th></tr></thead>' +
       '<tbody class="divide-y t-divide">' + rows.map(function(row) {
         return '<tr class="t-table-row">' +
-          '<td class="px-3 py-2 whitespace-nowrap font-mono-tabular font-bold t-accent">' + esc(row.kode) + '</td>' +
-          '<td class="px-3 py-2 whitespace-nowrap font-medium t-text">' + esc(row.nama) + '</td>' +
-          '<td class="px-3 py-2 whitespace-nowrap t-sub">' + esc(row.am) + '</td>' +
-          '<td class="px-3 py-2 whitespace-nowrap t-sub">' + esc(row.as) + '</td>' +
-          '<td class="px-3 py-2 whitespace-nowrap font-mono-tabular t-text">' +
-          (isAll ? '<span class="inline-block mr-1.5 px-1.5 py-0.5 text-[10px] font-bold rounded t-badge-soft">' + esc(row.role) + '</span>' : '') +
+          '<td class="px-2.5 py-1.5 whitespace-nowrap font-mono-tabular font-bold t-accent">' + esc(row.kode) + '</td>' +
+          '<td class="px-2.5 py-1.5 whitespace-nowrap font-medium t-text">' + esc(row.nama) + '</td>' +
+          '<td class="px-2.5 py-1.5 whitespace-nowrap t-sub">' + esc(row.am) + '</td>' +
+          '<td class="px-2.5 py-1.5 whitespace-nowrap t-sub">' + esc(row.as) + '</td>' +
+          '<td class="px-2.5 py-1.5 whitespace-nowrap font-mono-tabular t-text">' +
+          (isAll ? '<span class="inline-block mr-1 px-1.5 py-0.5 text-[10px] font-bold rounded t-badge-soft">' + esc(row.role) + '</span>' : '') +
           esc(row.user) + '</td>' +
-          '<td class="px-3 py-2 whitespace-nowrap font-mono-tabular font-semibold t-text">' + esc(row.password) + '</td></tr>';
+          '<td class="px-2.5 py-1.5 whitespace-nowrap font-mono-tabular font-semibold t-text">' + esc(row.password) + '</td></tr>';
       }).join('') + '</tbody></table></div>';
   }
 
@@ -4896,19 +4932,27 @@
     var role = state.dvrPwdRole;
     if (!rows.length || !role) return;
     var roleLabel = role === 'ALL' ? 'SEMUA USER' : role;
-    var width = 920;
-    var padX = 18;
-    var titleH = 54;
-    var headH = 26;
-    var rowH = 22;
-    var footH = 22;
-    var totalH = titleH + headH + rows.length * rowH + footH + 12;
+    var width = 1080;
+    var padX = 22;
+    var titleH = 66;
+    var headH = 34;
+    var rowH = 30;
+    var footH = 30;
+    var totalH = titleH + headH + rows.length * rowH + footH + 14;
+
+    var maxCanvasDim = 15000;
+    var scale = totalH * 2 > maxCanvasDim
+      ? Math.max(1, Math.floor((maxCanvasDim / totalH) * 10) / 10)
+      : 2;
 
     var canvas = document.createElement('canvas');
-    canvas.width = width;
-    canvas.height = totalH;
+    canvas.width = Math.round(width * scale);
+    canvas.height = Math.round(totalH * scale);
     var ctx = canvas.getContext('2d');
     if (!ctx) return;
+
+    ctx.scale(scale, scale);
+    ctx.textBaseline = 'alphabetic';
 
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, width, totalH);
@@ -4916,24 +4960,24 @@
     ctx.fillStyle = '#0f172a';
     ctx.fillRect(0, 0, width, titleH);
     ctx.fillStyle = '#f8fafc';
-    ctx.font = 'bold 16px sans-serif';
-    ctx.fillText('PASSWORD DVR - ' + roleLabel, padX, 24);
-    ctx.fillStyle = '#94a3b8';
-    ctx.font = '11px sans-serif';
+    ctx.font = 'bold 19px "Segoe UI", Arial, sans-serif';
+    ctx.fillText('PASSWORD DVR - ' + roleLabel, padX, 29);
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = '12px "Segoe UI", Arial, sans-serif';
     var fParts = [];
     if (state.dvrPwdKode) fParts.push('Toko: ' + String(state.dvrPwdKode).toUpperCase());
     if (state.dvrPwdAm) fParts.push('AM: ' + state.dvrPwdAm);
     if (state.dvrPwdAs) fParts.push('AS: ' + state.dvrPwdAs);
     var subText = 'Total: ' + rows.length + ' data' + (fParts.length ? (' | ' + fParts.join(' · ')) : '') + ' | ' + new Date().toLocaleDateString('id-ID');
-    ctx.fillText(subText, padX, 43);
+    ctx.fillText(subText, padX, 50);
 
     var cols = [
-      { label: 'KODE', x: padX, w: 66 },
-      { label: 'NAMA TOKO', x: padX + 66, w: 264 },
-      { label: 'AM', x: padX + 330, w: 112 },
-      { label: 'AS', x: padX + 442, w: 72 },
-      { label: 'USER', x: padX + 514, w: 185 },
-      { label: 'PASSWORD', x: padX + 699, w: 185 }
+      { label: 'KODE', x: padX, w: 78 },
+      { label: 'NAMA TOKO', x: padX + 78, w: 300 },
+      { label: 'AM', x: padX + 378, w: 130 },
+      { label: 'AS', x: padX + 508, w: 86 },
+      { label: 'USER', x: padX + 594, w: 221 },
+      { label: 'PASSWORD', x: padX + 815, w: 221 }
     ];
 
     var clipText = function(text, maxW) {
@@ -4947,39 +4991,40 @@
 
     var headY = titleH;
     ctx.fillStyle = '#e2e8f0';
-    ctx.fillRect(padX - 4, headY, width - (padX - 4) * 2, headH);
+    ctx.fillRect(padX - 6, headY, width - (padX - 6) * 2, headH);
     ctx.fillStyle = '#0f172a';
-    ctx.font = 'bold 10px sans-serif';
-    cols.forEach(function(c) { ctx.fillText(c.label, c.x + 2, headY + 17); });
+    ctx.font = 'bold 11.5px "Segoe UI", Arial, sans-serif';
+    cols.forEach(function(c) { ctx.fillText(c.label, c.x + 3, headY + 21); });
 
-    ctx.font = '10px monospace';
     rows.forEach(function(r, idx) {
       var y = headY + headH + idx * rowH;
       if (idx % 2 === 1) {
         ctx.fillStyle = '#f8fafc';
-        ctx.fillRect(padX - 4, y, width - (padX - 4) * 2, rowH);
+        ctx.fillRect(padX - 6, y, width - (padX - 6) * 2, rowH);
       }
       ctx.strokeStyle = '#cbd5e1';
-      ctx.lineWidth = 0.6;
+      ctx.lineWidth = 0.75;
       ctx.beginPath();
-      ctx.moveTo(padX - 4, y + rowH);
-      ctx.lineTo(width - (padX - 4), y + rowH);
+      ctx.moveTo(padX - 6, y + rowH);
+      ctx.lineTo(width - (padX - 6), y + rowH);
       ctx.stroke();
 
       var userLabel = role === 'ALL' ? ('[' + r.role + '] ' + r.user) : r.user;
       var vals = [r.kode, r.nama, r.am, r.as, userLabel, r.password];
       vals.forEach(function(v, ci) {
-        ctx.fillStyle = ci === 0 ? '#0369a1' : (ci === 5 ? '#0f172a' : '#334155');
-        ctx.font = (ci === 0 || ci === 5) ? 'bold 10px monospace' : '10px monospace';
-        ctx.fillText(clipText(v, cols[ci].w - 8), cols[ci].x + 2, y + 14);
+        ctx.fillStyle = ci === 0 ? '#0369a1' : (ci === 5 ? '#0f172a' : '#1e293b');
+        ctx.font = (ci === 0 || ci === 5)
+          ? 'bold 12px "Consolas", "Courier New", monospace'
+          : '12px "Consolas", "Courier New", monospace';
+        ctx.fillText(clipText(v, cols[ci].w - 10), cols[ci].x + 3, y + 19);
       });
     });
 
     ctx.fillStyle = '#64748b';
-    ctx.font = '10px sans-serif';
-    ctx.fillText('IC Support Aceh - Password DVR', padX, totalH - 8);
+    ctx.font = '11px "Segoe UI", Arial, sans-serif';
+    ctx.fillText('IC Support Aceh - Password DVR', padX, totalH - 10);
 
-    var dataUrl = canvas.toDataURL('image/jpeg', 0.62);
+    var dataUrl = canvas.toDataURL('image/jpeg', 0.92);
     var a = document.createElement('a');
     var stamp = new Date().toISOString().slice(0, 10).replace(/-/g, '');
     a.href = dataUrl;
@@ -5167,7 +5212,7 @@
     const editReportSubHtml = state.sayaEditReportExpanded
       ? '<div class="px-4 sm:px-5 pb-4 pt-1 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">' +
         metaList.map(function(m) {
-          var cnt = getAllRowsByModGas(m.id).length;
+          var cnt = getEditableRowsByModGas(m.id).length;
           return '<button type="button" onclick="openSayaEditPickerModal(\'' + m.id + '\')" class="last:col-span-2 sm:last:col-span-1 flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl border t-border t-surface-sub hover:opacity-90 transition-opacity text-left">' +
             '<span class="flex items-center gap-2 min-w-0"><i data-lucide="' + m.icon + '" class="w-4 h-4 t-accent shrink-0 stroke-[1.75]"></i>' +
             '<span class="text-xs font-semibold t-text truncate">' + esc(m.label) + '</span></span>' +
@@ -5403,7 +5448,7 @@
     const titleEl = document.getElementById('detail-info-title');
     const subEl = document.getElementById('detail-info-subtitle');
     const bodyEl = document.getElementById('detail-info-body');
-    const allRows = getModuleRowsGas(mod);
+    const allRows = getEditableRowsByModGas(mod);
     state._homeEditMod = mod;
     state._homeEditFiltered = allRows.slice();
     if (titleEl) titleEl.textContent = 'Edit Data — ' + getModuleTitleGas(mod);
@@ -5432,7 +5477,7 @@
 
   function renderHomeEditPickerList(query) {
     const mod = state._homeEditMod || 'DVR';
-    const allRows = getModuleRowsGas(mod);
+    const allRows = getEditableRowsByModGas(mod);
     const q = String(query || '').trim().toUpperCase();
     const filtered = !q ? allRows : allRows.filter(function(r) {
       const hay = [
@@ -5499,6 +5544,10 @@
     const mod = state._homeEditMod || 'DVR';
     const row = (state._homeEditFiltered || [])[idx];
     if (!row) return;
+    if (!canUserEditRecordGas(mod, row)) {
+      showToast('Akses ditolak: Anda hanya dapat mengedit laporan dengan PIC Anda sendiri.', true);
+      return;
+    }
     closeDetailInfoModal();
     openFormModal(mod, row);
   }
@@ -6388,6 +6437,11 @@
 
   function editRow(mod, idx) {
     const row = (state._lastFilteredRows || [])[idx];
+    if (!row) return;
+    if (!canUserEditRecordGas(mod, row)) {
+      showToast('Akses ditolak: Anda hanya dapat mengedit laporan dengan PIC Anda sendiri.', true);
+      return;
+    }
     openFormModal(mod, row);
   }
 
@@ -6866,6 +6920,10 @@
   }
 
   function openFormModal(mod, row) {
+    if (row && !canUserEditRecordGas(mod, row)) {
+      showToast('Akses ditolak: Anda hanya dapat mengedit laporan dengan PIC Anda sendiri.', true);
+      return;
+    }
     state.currentFormModule = mod;
     state.currentFormIsEdit = Boolean(row);
     const f = row ? Object.assign({}, row) : {};
