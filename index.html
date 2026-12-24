@@ -972,7 +972,7 @@
       <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
         <div class="flex flex-col justify-center leading-tight min-w-0 shrink-0">
           <div class="font-display font-bold text-sm sm:text-base tracking-tight t-text whitespace-nowrap">IC Support</div>
-          <span id="header-breadcrumb" class="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider t-accent truncate">SAYA</span>
+          <span id="header-breadcrumb" class="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider t-accent truncate">PROFIL</span>
         </div>
       </div>
 
@@ -1047,15 +1047,22 @@
   </main>
   </div>
 
-  <!-- MOBILE BOTTOM NAVIGATION (Dashboard | Input | Saya) -->
+  <!-- MOBILE BOTTOM NAVIGATION (Dashboard | Edit | Input | Tema | Profil) -->
   <div id="mobile-nav-backdrop" onclick="closeMobileBottomMenu()" class="hidden fixed inset-0 z-30 lg:hidden"></div>
   <nav id="mobile-bottom-nav" aria-label="Navigasi bawah mobile" class="hidden lg:hidden fixed bottom-0 inset-x-0 z-40 glass-header border-t t-border pb-[env(safe-area-inset-bottom)]">
-    <div id="mobile-dashboard-popover" class="hidden absolute bottom-full mb-2 left-3 w-52 glass-modal-panel rounded-2xl border t-border p-2 space-y-1 shadow-xl"></div>
-    <div class="grid grid-cols-3 h-16 items-center px-2">
+    <div id="mobile-dashboard-popover" class="hidden absolute bottom-full mb-2 left-2.5 w-52 glass-modal-panel rounded-2xl border t-border p-2 space-y-1 shadow-xl"></div>
+    <div id="mobile-edit-popover" class="hidden absolute bottom-full mb-2 left-3 sm:left-16 w-56 glass-modal-panel rounded-2xl border t-border p-2 space-y-1 shadow-xl"></div>
+    <div id="mobile-theme-popover" class="hidden absolute bottom-full mb-2 right-2.5 w-52 glass-modal-panel rounded-2xl border t-border p-2 space-y-1 shadow-xl"></div>
+    <div class="grid grid-cols-5 h-16 items-center px-1">
       <button id="mobile-nav-btn-dashboard" type="button" onclick="toggleMobileBottomMenu('dashboard')" aria-expanded="false"
-        class="flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl transition-colors t-muted">
-        <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
-        <span class="text-[11px] leading-none">Dashboard</span>
+        class="flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl transition-colors t-muted min-w-0">
+        <i data-lucide="layout-dashboard" class="w-5 h-5 shrink-0"></i>
+        <span class="text-[10px] leading-none truncate max-w-full">Dashboard</span>
+      </button>
+      <button id="mobile-nav-btn-edit" type="button" onclick="toggleMobileBottomMenu('edit')" aria-expanded="false"
+        class="flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl transition-colors t-muted min-w-0">
+        <i data-lucide="file-pen-line" class="w-5 h-5 shrink-0"></i>
+        <span class="text-[10px] leading-none truncate max-w-full">Edit</span>
       </button>
       <div class="flex flex-col items-center justify-center -mt-6">
         <button id="mobile-nav-btn-input" type="button" onclick="closeMobileBottomMenu();toggleInputBottomSheet();" aria-label="Input Data Baru"
@@ -1064,10 +1071,15 @@
           <span class="text-[9px] font-bold leading-none tracking-tight mt-0.5">Input</span>
         </button>
       </div>
+      <button id="mobile-nav-btn-theme" type="button" onclick="toggleMobileBottomMenu('theme')" aria-expanded="false"
+        class="flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl transition-colors t-muted min-w-0">
+        <i data-lucide="palette" class="w-5 h-5 shrink-0"></i>
+        <span class="text-[10px] leading-none truncate max-w-full">Tema</span>
+      </button>
       <button id="mobile-nav-btn-saya" type="button" onclick="closeMobileBottomMenu();selectMenu('SAYA');"
-        class="flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl transition-colors t-accent font-semibold">
-        <span id="mobile-nav-saya-avatar" class="w-6 h-6 rounded-full overflow-hidden border t-border block"></span>
-        <span class="text-[11px] leading-none">Saya</span>
+        class="flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl transition-colors t-accent font-semibold min-w-0">
+        <span id="mobile-nav-saya-avatar" class="w-6 h-6 rounded-full overflow-hidden border t-border block shrink-0"></span>
+        <span class="text-[10px] leading-none truncate max-w-full">Profil</span>
       </button>
     </div>
   </nav>
@@ -1241,6 +1253,28 @@
         </div>
       </div>
       <div id="saya-edit-picker-list" class="p-4 overflow-y-auto flex-1 space-y-2.5"></div>
+    </div>
+  </div>
+
+  <!-- MODAL PASSWORD DVR (KHUSUS OWNER & NIP TERDAFTAR) -->
+  <div id="dvr-password-modal" onclick="if(event.target===this)closeDvrPasswordModal();" role="dialog" aria-modal="true" aria-label="Password DVR"
+    class="hidden fixed inset-0 z-50 items-center justify-center p-4 bg-slate-950/60 backdrop-blur-[2px]">
+    <div class="w-full max-w-5xl max-h-[88vh] glass-modal-panel rounded-2xl border t-border overflow-hidden shadow-2xl flex flex-col">
+      <div class="px-5 py-4 border-b t-border flex items-center justify-between gap-3 shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button id="dvr-pwd-back-btn" type="button" onclick="selectDvrPasswordRole(null)" aria-label="Kembali ke pilihan user" class="hidden p-1.5 rounded-lg t-ghost-btn shrink-0">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          </button>
+          <div class="min-w-0">
+            <h2 id="dvr-pwd-title" class="text-base font-bold font-display t-text truncate">Password DVR</h2>
+            <p id="dvr-pwd-subtitle" class="text-xs t-muted mt-0.5">Pilih jenis user DVR yang ingin dilihat</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeDvrPasswordModal()" aria-label="Tutup modal Password DVR" class="p-1.5 rounded-lg t-muted hover:t-text shrink-0">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="dvr-pwd-body" class="flex-1 overflow-hidden flex flex-col min-h-0"></div>
     </div>
   </div>
 
@@ -1878,6 +1912,7 @@
     sayaDetailKey: null,
     feedbackMessages: [],
     dashboardExpanded: false,
+    editExpanded: false,
     themeExpanded: false,
     theme: 'light',
     avatarId: 'male-1',
@@ -2841,63 +2876,92 @@
     state.mobileOpenMenu = null;
     const backdrop = document.getElementById('mobile-nav-backdrop');
     const dashPop = document.getElementById('mobile-dashboard-popover');
+    const editPop = document.getElementById('mobile-edit-popover');
+    const themePop = document.getElementById('mobile-theme-popover');
     const dashBtn = document.getElementById('mobile-nav-btn-dashboard');
+    const editBtn = document.getElementById('mobile-nav-btn-edit');
+    const themeBtn = document.getElementById('mobile-nav-btn-theme');
     if (backdrop) backdrop.classList.add('hidden');
     if (dashPop) dashPop.classList.add('hidden');
+    if (editPop) editPop.classList.add('hidden');
+    if (themePop) themePop.classList.add('hidden');
     if (dashBtn) dashBtn.setAttribute('aria-expanded', 'false');
+    if (editBtn) editBtn.setAttribute('aria-expanded', 'false');
+    if (themeBtn) themeBtn.setAttribute('aria-expanded', 'false');
     renderMobileBottomNav();
   }
 
   function toggleMobileBottomMenu(which) {
-    if (which !== 'dashboard') return;
+    if (which !== 'dashboard' && which !== 'edit' && which !== 'theme') return;
     closeInputBottomSheet();
-    const next = state.mobileOpenMenu === 'dashboard' ? null : 'dashboard';
+    const next = state.mobileOpenMenu === which ? null : which;
     state.mobileOpenMenu = next;
     const backdrop = document.getElementById('mobile-nav-backdrop');
     const dashPop = document.getElementById('mobile-dashboard-popover');
+    const editPop = document.getElementById('mobile-edit-popover');
+    const themePop = document.getElementById('mobile-theme-popover');
     const dashBtn = document.getElementById('mobile-nav-btn-dashboard');
+    const editBtn = document.getElementById('mobile-nav-btn-edit');
+    const themeBtn = document.getElementById('mobile-nav-btn-theme');
     if (backdrop) backdrop.classList.toggle('hidden', !next);
     if (dashPop) dashPop.classList.toggle('hidden', next !== 'dashboard');
+    if (editPop) editPop.classList.toggle('hidden', next !== 'edit');
+    if (themePop) themePop.classList.toggle('hidden', next !== 'theme');
     if (dashBtn) dashBtn.setAttribute('aria-expanded', next === 'dashboard' ? 'true' : 'false');
+    if (editBtn) editBtn.setAttribute('aria-expanded', next === 'edit' ? 'true' : 'false');
+    if (themeBtn) themeBtn.setAttribute('aria-expanded', next === 'theme' ? 'true' : 'false');
     renderMobileBottomNav();
     safeCreateIcons();
   }
 
   function renderMobileBottomNav() {
     const dashPop = document.getElementById('mobile-dashboard-popover');
+    const editPop = document.getElementById('mobile-edit-popover');
+    const themePop = document.getElementById('mobile-theme-popover');
     const dashBtn = document.getElementById('mobile-nav-btn-dashboard');
+    const editBtn = document.getElementById('mobile-nav-btn-edit');
     const inputBtn = document.getElementById('mobile-nav-btn-input');
+    const themeBtn = document.getElementById('mobile-nav-btn-theme');
     const sayaBtn = document.getElementById('mobile-nav-btn-saya');
     const sayaAvatarEl = document.getElementById('mobile-nav-saya-avatar');
     const isSaya = state.activeMenu === 'SAYA' || state.activeMenu === 'HOME';
     const isDashActive = !isSaya;
 
     if (dashBtn) {
-      dashBtn.className = 'flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl transition-colors ' +
+      dashBtn.className = 'flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl transition-colors min-w-0 ' +
         ((state.mobileOpenMenu === 'dashboard' || isDashActive) ? 't-accent font-semibold' : 't-muted');
+    }
+    if (editBtn) {
+      editBtn.className = 'flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl transition-colors min-w-0 ' +
+        (state.mobileOpenMenu === 'edit' ? 't-accent font-semibold' : 't-muted');
     }
     if (inputBtn) {
       inputBtn.className = 'w-14 h-14 rounded-full border-4 border-white/95 dark:border-slate-900 shadow-lg flex flex-col items-center justify-center transition-transform active:scale-95 ' +
         getInputFabColorClassGas(state.theme);
     }
+    if (themeBtn) {
+      themeBtn.className = 'flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl transition-colors min-w-0 ' +
+        (state.mobileOpenMenu === 'theme' ? 't-accent font-semibold' : 't-muted');
+    }
     if (sayaBtn) {
-      sayaBtn.className = 'flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl transition-colors ' +
+      sayaBtn.className = 'flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl transition-colors min-w-0 ' +
         (isSaya ? 't-accent font-semibold' : 't-muted');
     }
     if (sayaAvatarEl) {
-      sayaAvatarEl.className = 'w-6 h-6 rounded-full overflow-hidden border block ' +
+      sayaAvatarEl.className = 'w-6 h-6 rounded-full overflow-hidden border block shrink-0 ' +
         (isSaya ? 'border-sky-600 ring-2 ring-sky-500/30' : 't-border');
       sayaAvatarEl.innerHTML = getAvatarSvgGas(state.avatarId);
     }
 
+    const subMenus = [
+      { id: 'DVR', label: 'DVR', editLabel: 'SOP DVR', icon: 'shield-alert' },
+      { id: 'BRANKAS', label: 'Brankas', editLabel: 'SO Brankas', icon: 'vault' },
+      { id: 'NBR', label: 'NBR', editLabel: 'NBR', icon: 'package-x' },
+      { id: 'AKTIVA', label: 'Aktiva', editLabel: 'SO Aktiva', icon: 'clipboard-check' },
+      { id: 'LHP', label: 'LHP', editLabel: 'LHP', icon: 'file-text' }
+    ];
+
     if (dashPop) {
-      const subMenus = [
-        { id: 'DVR', label: 'DVR', icon: 'shield-alert' },
-        { id: 'BRANKAS', label: 'Brankas', icon: 'vault' },
-        { id: 'NBR', label: 'NBR', icon: 'package-x' },
-        { id: 'AKTIVA', label: 'Aktiva', icon: 'clipboard-check' },
-        { id: 'LHP', label: 'LHP', icon: 'file-text' }
-      ];
       dashPop.innerHTML =
         '<div class="px-2.5 pt-1 pb-1 text-[10px] font-bold uppercase tracking-wider t-muted">Pilih Dashboard</div>' +
         subMenus.map(function(sm) {
@@ -2906,6 +2970,39 @@
             (active ? 't-nav-active font-semibold' : 't-subnav-idle font-medium') + '">' +
             '<i data-lucide="' + sm.icon + '" class="w-4 h-4 shrink-0 ' + (active ? 'text-white' : 't-accent') + '"></i>' +
             '<span class="truncate">' + sm.label + '</span></button>';
+        }).join('');
+    }
+
+    if (editPop) {
+      editPop.innerHTML =
+        '<div class="px-2.5 pt-1 pb-1 text-[10px] font-bold uppercase tracking-wider t-muted">Edit Laporan</div>' +
+        subMenus.map(function(sm) {
+          const cnt = getAllRowsByModGas(sm.id).length;
+          return '<button type="button" onclick="closeMobileBottomMenu();openSayaEditPickerModal(\'' + sm.id + '\');" class="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-left text-xs t-subnav-idle font-medium transition-all">' +
+            '<span class="flex items-center gap-2.5 min-w-0">' +
+            '<i data-lucide="' + sm.icon + '" class="w-4 h-4 shrink-0 t-accent"></i>' +
+            '<span class="truncate">' + sm.editLabel + '</span></span>' +
+            '<span class="text-[10px] font-bold font-mono-tabular px-1.5 py-0.5 rounded-md t-badge-soft shrink-0">' + cnt + '</span></button>';
+        }).join('');
+    }
+
+    if (themePop) {
+      const themeChoices = [
+        { id: 'lembut', label: 'Lembut', dot: 'bg-teal-600' },
+        { id: 'light', label: 'Terang', dot: 'bg-blue-600' },
+        { id: 'samudra', label: 'Samudra', dot: 'bg-sky-700' },
+        { id: 'dark', label: 'Gelap', dot: 'bg-slate-900 border border-slate-500' }
+      ];
+      themePop.innerHTML =
+        '<div class="px-2.5 pt-1 pb-1 text-[10px] font-bold uppercase tracking-wider t-muted">Pilih Tema</div>' +
+        themeChoices.map(function(t) {
+          const active = state.theme === t.id;
+          return '<button type="button" onclick="setTheme(\'' + t.id + '\');closeMobileBottomMenu();" class="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-left text-xs transition-all ' +
+            (active ? 't-subnav-active font-semibold' : 't-subnav-idle font-medium') + '">' +
+            '<span class="flex items-center gap-2.5 min-w-0"><span class="w-3.5 h-3.5 rounded-full shrink-0 ' + t.dot + '"></span>' +
+            '<span class="truncate">' + t.label + '</span></span>' +
+            (active ? '<i data-lucide="check" class="w-3.5 h-3.5 t-accent shrink-0"></i>' : '') +
+            '</button>';
         }).join('');
     }
   }
@@ -3062,7 +3159,14 @@
     renderDrawerNav();
   }
 
+  function toggleEditAccordion() {
+    closeInputBottomSheet();
+    state.editExpanded = !state.editExpanded;
+    renderDrawerNav();
+  }
+
   function toggleThemeAccordion() {
+    closeInputBottomSheet();
     state.themeExpanded = !state.themeExpanded;
     renderDrawerNav();
   }
@@ -3074,27 +3178,33 @@
     const isDashSub = ['DVR', 'BRANKAS', 'NBR', 'AKTIVA', 'LHP'].indexOf(state.activeMenu) > -1;
     const isOpen = state.dashboardExpanded || isDashSub;
     const subMenus = [
-      { id: 'DVR', label: 'DVR', icon: 'shield-alert' },
-      { id: 'BRANKAS', label: 'Brankas', icon: 'vault' },
-      { id: 'NBR', label: 'NBR', icon: 'package-x' },
-      { id: 'AKTIVA', label: 'Aktiva', icon: 'clipboard-check' },
-      { id: 'LHP', label: 'LHP', icon: 'file-text' }
+      { id: 'DVR', label: 'DVR', editLabel: 'SOP DVR', icon: 'shield-alert' },
+      { id: 'BRANKAS', label: 'Brankas', editLabel: 'SO Brankas', icon: 'vault' },
+      { id: 'NBR', label: 'NBR', editLabel: 'NBR', icon: 'package-x' },
+      { id: 'AKTIVA', label: 'Aktiva', editLabel: 'SO Aktiva', icon: 'clipboard-check' },
+      { id: 'LHP', label: 'LHP', editLabel: 'LHP', icon: 'file-text' }
+    ];
+    const themeChoices = [
+      { id: 'lembut', label: 'Lembut', dot: 'bg-teal-600' },
+      { id: 'light', label: 'Terang', dot: 'bg-blue-600' },
+      { id: 'samudra', label: 'Samudra', dot: 'bg-sky-700' },
+      { id: 'dark', label: 'Gelap', dot: 'bg-slate-900 border border-slate-500' }
     ];
 
-    const inputBtnHtml =
-      '<button type="button" onclick="toggleInputBottomSheet()" aria-expanded="' + (isInputActive ? 'true' : 'false') + '" class="w-full flex items-center gap-3.5 px-3.5 py-3 mb-2 rounded-xl text-left transition-all active:scale-[0.99] ' +
-      (isInputActive ? (getInputFabColorClassGas(state.theme) + ' shadow-md font-bold') : 't-nav-idle font-semibold') + '">' +
-      '<i data-lucide="plus" class="w-5 h-5 shrink-0 stroke-[2.25] ' + (isInputActive ? 'text-white' : 't-muted') + '"></i>' +
-      '<div class="min-w-0"><div class="text-sm font-semibold truncate">Input</div>' +
-      '<div class="text-xs truncate ' + (isInputActive ? 'text-white/85' : 't-muted') + '">Tambah Laporan Baru</div></div></button>';
+    const sayaHtml =
+      '<button type="button" onclick="selectMenu(\'SAYA\')" class="w-full flex items-center gap-3 px-3.5 py-2.5 mb-2 rounded-xl text-left transition-all ' +
+      (isSayaHighlighted ? 't-nav-active' : 't-nav-idle') + '">' +
+      '<span class="w-7 h-7 rounded-full overflow-hidden border shrink-0 shadow-sm block ' + (isSayaHighlighted ? 'border-white/70' : 't-border') + '">' + getAvatarSvgGas(state.avatarId) + '</span>' +
+      '<div class="min-w-0"><div class="text-sm font-semibold truncate">Profil</div>' +
+      '<div class="text-xs truncate ' + (isSayaHighlighted ? 't-nav-active-sub' : 't-muted') + '">Profil &amp; Pencapaian</div></div></button>';
 
     const dashHeaderHtml =
-      '<div class="space-y-1">' +
+      '<div class="space-y-1 mb-2">' +
       '<button type="button" onclick="toggleDashboardAccordion()" class="w-full flex items-center justify-between gap-2 px-3.5 py-3 rounded-xl text-left transition-all ' +
       (isDashSub ? 't-subnav-active' : 't-nav-idle') + '">' +
       '<div class="flex items-center gap-3 min-w-0">' +
       '<i data-lucide="layout-dashboard" class="w-5 h-5 shrink-0 ' + (isDashSub ? 't-accent' : 't-muted') + '"></i>' +
-      '<div class="min-w-0"><div class="text-sm font-semibold truncate">DASHBOARD</div></div></div>' +
+      '<div class="min-w-0"><div class="text-sm font-semibold truncate">Dashboard</div></div></div>' +
       '<i data-lucide="chevron-down" class="w-4 h-4 shrink-0 transition-transform duration-200 ' +
       (isOpen ? 'rotate-180 ' : '') + (isDashSub ? 't-accent' : 't-muted') + '"></i></button>';
 
@@ -3110,15 +3220,62 @@
         '</div>'
       : '';
 
-    const sayaHtml =
-      '<button type="button" onclick="selectMenu(\'SAYA\')" class="w-full flex items-center gap-3 px-3.5 py-2.5 mb-2 rounded-xl text-left transition-all ' +
-      (isSayaHighlighted ? 't-nav-active' : 't-nav-idle') + '">' +
-      '<span class="w-7 h-7 rounded-full overflow-hidden border shrink-0 shadow-sm block ' + (isSayaHighlighted ? 'border-white/70' : 't-border') + '">' + getAvatarSvgGas(state.avatarId) + '</span>' +
-      '<div class="min-w-0"><div class="text-sm font-semibold truncate">Saya</div>' +
-      '<div class="text-xs truncate ' + (isSayaHighlighted ? 't-nav-active-sub' : 't-muted') + '">Profil, Pencapaian &amp; Tema</div></div></button>';
+    const inputBtnHtml =
+      '<button type="button" onclick="toggleInputBottomSheet()" aria-expanded="' + (isInputActive ? 'true' : 'false') + '" class="w-full flex items-center gap-3.5 px-3.5 py-3 mb-2 rounded-xl text-left transition-all active:scale-[0.99] ' +
+      (isInputActive ? (getInputFabColorClassGas(state.theme) + ' shadow-md font-bold') : 't-nav-idle font-semibold') + '">' +
+      '<i data-lucide="plus" class="w-5 h-5 shrink-0 stroke-[2.25] ' + (isInputActive ? 'text-white' : 't-muted') + '"></i>' +
+      '<div class="min-w-0"><div class="text-sm font-semibold truncate">Input</div>' +
+      '<div class="text-xs truncate ' + (isInputActive ? 'text-white/85' : 't-muted') + '">Tambah Laporan Baru</div></div></button>';
+
+    const editSubHtml = state.editExpanded
+      ? '<div class="pl-3 ml-5 border-l t-border space-y-1 py-1">' +
+        subMenus.map(function(sm) {
+          const cnt = getAllRowsByModGas(sm.id).length;
+          return '<button type="button" onclick="openSayaEditPickerModal(\'' + sm.id + '\')" class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-left text-xs t-subnav-idle font-medium transition-all">' +
+            '<span class="flex items-center gap-2.5 min-w-0">' +
+            '<i data-lucide="' + sm.icon + '" class="w-4 h-4 shrink-0 t-accent"></i>' +
+            '<span class="truncate">' + sm.editLabel + '</span></span>' +
+            '<span class="text-[10px] font-bold font-mono-tabular px-1.5 py-0.5 rounded-md t-badge-soft shrink-0">' + cnt + '</span></button>';
+        }).join('') +
+        '</div>'
+      : '';
+
+    const editHtml =
+      '<div class="space-y-1 mb-2">' +
+      '<button type="button" onclick="toggleEditAccordion()" aria-expanded="' + (state.editExpanded ? 'true' : 'false') + '" class="w-full flex items-center justify-between gap-2 px-3.5 py-3 rounded-xl text-left transition-all t-nav-idle">' +
+      '<div class="flex items-center gap-3 min-w-0">' +
+      '<i data-lucide="file-pen-line" class="w-5 h-5 shrink-0 t-muted"></i>' +
+      '<div class="min-w-0"><div class="text-sm font-semibold truncate">Edit</div></div></div>' +
+      '<i data-lucide="chevron-down" class="w-4 h-4 shrink-0 transition-transform duration-200 t-muted ' +
+      (state.editExpanded ? 'rotate-180' : '') + '"></i></button>' +
+      editSubHtml + '</div>';
+
+    const themeSubHtml = state.themeExpanded
+      ? '<div class="pl-3 ml-5 border-l t-border space-y-1 py-1">' +
+        themeChoices.map(function(t) {
+          const active = state.theme === t.id;
+          return '<button type="button" onclick="setTheme(\'' + t.id + '\')" class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-left text-xs transition-all ' +
+            (active ? 't-subnav-active font-semibold' : 't-subnav-idle font-medium') + '">' +
+            '<span class="flex items-center gap-2.5 min-w-0"><span class="w-3.5 h-3.5 rounded-full shrink-0 ' + t.dot + '"></span>' +
+            '<span class="truncate">' + t.label + '</span></span>' +
+            (active ? '<i data-lucide="check" class="w-3.5 h-3.5 t-accent shrink-0"></i>' : '') +
+            '</button>';
+        }).join('') +
+        '</div>'
+      : '';
+
+    const themeHtml =
+      '<div class="space-y-1">' +
+      '<button type="button" onclick="toggleThemeAccordion()" aria-expanded="' + (state.themeExpanded ? 'true' : 'false') + '" class="w-full flex items-center justify-between gap-2 px-3.5 py-3 rounded-xl text-left transition-all t-nav-idle">' +
+      '<div class="flex items-center gap-3 min-w-0">' +
+      '<i data-lucide="palette" class="w-5 h-5 shrink-0 t-muted"></i>' +
+      '<div class="min-w-0"><div class="text-sm font-semibold truncate">Tema</div></div></div>' +
+      '<i data-lucide="chevron-down" class="w-4 h-4 shrink-0 transition-transform duration-200 t-muted ' +
+      (state.themeExpanded ? 'rotate-180' : '') + '"></i></button>' +
+      themeSubHtml + '</div>';
 
     document.getElementById('drawer-nav-items').innerHTML =
-      sayaHtml + inputBtnHtml + dashHeaderHtml + subHtml + '</div>';
+      sayaHtml + dashHeaderHtml + subHtml + '</div>' + inputBtnHtml + editHtml + themeHtml;
     safeCreateIcons();
   }
 
@@ -3167,7 +3324,7 @@
     state.filters = { am: '', as: '', search: '' };
     const subLabels = { DVR: 'DVR', BRANKAS: 'Brankas', NBR: 'NBR', AKTIVA: 'Aktiva', LHP: 'LHP' };
     document.getElementById('header-breadcrumb').textContent =
-      menu === 'SAYA' ? 'SAYA' : (menu === 'HOME' ? 'HOME' : ('DASHBOARD / ' + (subLabels[menu] || menu)));
+      menu === 'SAYA' ? 'PROFIL' : (menu === 'HOME' ? 'HOME' : ('DASHBOARD / ' + (subLabels[menu] || menu)));
     const modActions = document.getElementById('header-module-actions');
     const cacheBtn = document.getElementById('btn-refresh-master-cache');
     const appHeader = document.getElementById('app-header');
@@ -3306,7 +3463,7 @@
     state.feedbackMessages = loadFeedbackMessagesGas();
     const breadcrumbEl = document.getElementById('header-breadcrumb');
     const modActions = document.getElementById('header-module-actions');
-    if (breadcrumbEl) breadcrumbEl.textContent = 'SAYA';
+    if (breadcrumbEl) breadcrumbEl.textContent = 'PROFIL';
     if (modActions) { modActions.classList.add('hidden'); modActions.classList.remove('flex'); }
     const loginEl = document.getElementById('login-screen');
     const shellWrapEl = document.getElementById('app-shell-wrap');
@@ -3401,7 +3558,7 @@
     state.filters = { am: '', as: '', search: '' };
     const breadcrumbEl = document.getElementById('header-breadcrumb');
     const modActions = document.getElementById('header-module-actions');
-    if (breadcrumbEl) breadcrumbEl.textContent = 'SAYA';
+    if (breadcrumbEl) breadcrumbEl.textContent = 'PROFIL';
     if (modActions) { modActions.classList.add('hidden'); modActions.classList.remove('flex'); }
     toggleDrawer(false);
     const shellWrapEl = document.getElementById('app-shell-wrap');
@@ -4433,6 +4590,403 @@
     if (entry) openFormModal(entry.mod, entry.record);
   }
 
+  const DVR_PWD_ALLOWED_NIPS_GAS = {
+    '2015417972': true,
+    '2012088673': true,
+    '2012023519': true,
+    '2010027579': true,
+    '2012023489': true,
+    '2001006399': true
+  };
+
+  const DVR_PWD_ROLES_GAS = [
+    { id: 'ADMIN', label: 'Admin', userKey: 'USER ADMIN', passKey: 'PASSWORD ADMIN' },
+    { id: 'IC', label: 'IC', userKey: 'USER IC', passKey: 'PASSWORD IC' },
+    { id: 'AREA', label: 'Area', userKey: 'USER AREA', passKey: 'PASSWORD AREA' },
+    { id: 'MTC', label: 'MTC', userKey: 'USER MTC', passKey: 'PASSWORD MTC' },
+    { id: 'EDP', label: 'EDP', userKey: 'USER EDP', passKey: 'PASS EDP' }
+  ];
+
+  function canAccessDvrPasswordGas() {
+    if (state.isOwner) return true;
+    const nip = state.session ? String(state.session.nip || '').trim() : '';
+    return Boolean(DVR_PWD_ALLOWED_NIPS_GAS[nip]);
+  }
+
+  function openDvrPasswordModalGas() {
+    if (!canAccessDvrPasswordGas()) {
+      showToast('Anda tidak memiliki akses ke Password DVR.', true);
+      return;
+    }
+    state.dvrPwdRole = null;
+    state.dvrPwdKode = '';
+    state.dvrPwdAm = '';
+    state.dvrPwdAs = '';
+    var modal = document.getElementById('dvr-password-modal');
+    if (modal) { modal.classList.remove('hidden'); modal.classList.add('flex'); }
+    renderDvrPasswordModalGas();
+  }
+
+  function closeDvrPasswordModal() {
+    var modal = document.getElementById('dvr-password-modal');
+    if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
+  }
+
+  function selectDvrPasswordRole(role) {
+    if (!canAccessDvrPasswordGas()) return;
+    state.dvrPwdRole = role || null;
+    renderDvrPasswordModalGas();
+  }
+
+  function updateDvrPasswordFilterGas(field, value) {
+    if (field === 'kode') state.dvrPwdKode = String(value || '');
+    else if (field === 'am') state.dvrPwdAm = String(value || '');
+    else if (field === 'as') state.dvrPwdAs = String(value || '');
+    renderDvrPasswordTableOnlyGas();
+  }
+
+  function resetDvrPasswordFilterGas() {
+    state.dvrPwdKode = '';
+    state.dvrPwdAm = '';
+    state.dvrPwdAs = '';
+    var kodeInp = document.getElementById('dvr-pwd-filter-kode');
+    var amSel = document.getElementById('dvr-pwd-filter-am');
+    var asSel = document.getElementById('dvr-pwd-filter-as');
+    if (kodeInp) kodeInp.value = '';
+    if (amSel) amSel.value = '';
+    if (asSel) asSel.value = '';
+    renderDvrPasswordTableOnlyGas();
+  }
+
+  function getFilteredDvrPasswordRowsGas() {
+    var role = state.dvrPwdRole;
+    if (!role || !canAccessDvrPasswordGas()) return [];
+    var rolesToUse = role === 'ALL'
+      ? DVR_PWD_ROLES_GAS
+      : DVR_PWD_ROLES_GAS.filter(function(rl) { return rl.id === role; });
+    var kodeQ = String(state.dvrPwdKode || '').trim().toUpperCase();
+    var amQ = String(state.dvrPwdAm || '').trim().toUpperCase();
+    var asQ = String(state.dvrPwdAs || '').trim().toUpperCase();
+    var dedup = {};
+    var out = [];
+
+    (state.dvr || []).forEach(function(r) {
+      var kode = String(r['KODE TOKO'] || '').trim().toUpperCase();
+      var nama = String(r['NAMA TOKO'] || '').trim();
+      var am = String(r['AM'] || '').trim().toUpperCase();
+      var asVal = String(r['INISIAL AS'] || r['AS'] || '').trim().toUpperCase();
+      if (!kode && !nama) return;
+      if (kodeQ && kode.indexOf(kodeQ) === -1 && nama.toUpperCase().indexOf(kodeQ) === -1) return;
+      if (amQ && am !== amQ) return;
+      if (asQ && asVal !== asQ) return;
+
+      rolesToUse.forEach(function(rl) {
+        var userVal = String(r[rl.userKey] || '').trim();
+        var passVal = String(r[rl.passKey] || '').trim();
+        if (!userVal && !passVal) return;
+        var key = (kode || nama) + '__' + rl.id;
+        if (!dedup[key]) {
+          dedup[key] = true;
+          out.push({
+            kode: kode || '-',
+            nama: nama || '-',
+            am: am || '-',
+            as: asVal || '-',
+            role: rl.id,
+            user: userVal || '-',
+            password: passVal || '-'
+          });
+        }
+      });
+    });
+
+    var roleOrder = { ADMIN: 1, IC: 2, AREA: 3, MTC: 4, EDP: 5 };
+    out.sort(function(a, b) {
+      var cmp = a.kode.localeCompare(b.kode);
+      if (cmp !== 0) return cmp;
+      return (roleOrder[a.role] || 99) - (roleOrder[b.role] || 99);
+    });
+    return out;
+  }
+
+  function renderDvrPasswordModalGas() {
+    var backBtn = document.getElementById('dvr-pwd-back-btn');
+    var titleEl = document.getElementById('dvr-pwd-title');
+    var subEl = document.getElementById('dvr-pwd-subtitle');
+    var bodyEl = document.getElementById('dvr-pwd-body');
+    if (!bodyEl) return;
+
+    var role = state.dvrPwdRole;
+    if (!role) {
+      if (backBtn) backBtn.classList.add('hidden');
+      if (titleEl) titleEl.textContent = 'Password DVR';
+      if (subEl) subEl.textContent = 'Pilih jenis user DVR yang ingin dilihat';
+      bodyEl.innerHTML =
+        '<div class="p-5 overflow-y-auto grid grid-cols-2 sm:grid-cols-3 gap-3">' +
+        DVR_PWD_ROLES_GAS.map(function(rl) {
+          return '<button type="button" onclick="selectDvrPasswordRole(\'' + rl.id + '\')" class="rounded-xl border t-border t-surface-sub p-4 text-left hover:opacity-90 transition-all flex items-center gap-3">' +
+            '<div class="w-9 h-9 rounded-lg t-badge-soft flex items-center justify-center shrink-0"><i data-lucide="key-round" class="w-4 h-4 t-accent"></i></div>' +
+            '<div class="min-w-0"><div class="text-sm font-bold t-text truncate">' + esc(rl.label) + '</div>' +
+            '<div class="text-[11px] t-muted truncate">' + esc(rl.userKey) + '</div></div></button>';
+        }).join('') +
+        '<button type="button" onclick="selectDvrPasswordRole(\'ALL\')" class="rounded-xl border t-border t-subnav-active p-4 text-left hover:opacity-95 transition-all flex items-center gap-3">' +
+        '<div class="w-9 h-9 rounded-lg bg-white/20 flex items-center justify-center shrink-0"><i data-lucide="users" class="w-4 h-4 t-accent"></i></div>' +
+        '<div class="min-w-0"><div class="text-sm font-bold t-text truncate">Semua User</div>' +
+        '<div class="text-[11px] t-muted truncate">Admin, IC, Area, MTC, EDP</div></div></button>' +
+        '</div>';
+      safeCreateIcons();
+      return;
+    }
+
+    if (backBtn) backBtn.classList.remove('hidden');
+    if (titleEl) titleEl.textContent = 'Password DVR · ' + (role === 'ALL' ? 'Semua User' : role);
+
+    var amSet = {};
+    var asSet = {};
+    (state.dvr || []).forEach(function(r) {
+      var am = String(r['AM'] || '').trim().toUpperCase();
+      var asVal = String(r['INISIAL AS'] || r['AS'] || '').trim().toUpperCase();
+      if (am) amSet[am] = true;
+      if (asVal) asSet[asVal] = true;
+    });
+    var amOpts = Object.keys(amSet).sort();
+    var asOpts = Object.keys(asSet).sort();
+
+    bodyEl.innerHTML =
+      '<div class="px-5 py-3.5 border-b t-border space-y-3 shrink-0">' +
+      '<div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">' +
+      '<div class="sm:col-span-5"><label class="block text-[11px] font-medium t-sub mb-1">Filter Kode / Nama Toko</label>' +
+      '<div class="relative flex items-center"><i data-lucide="search" class="w-3.5 h-3.5 t-muted absolute left-3 pointer-events-none"></i>' +
+      '<input id="dvr-pwd-filter-kode" type="text" value="' + esc(state.dvrPwdKode || '') + '" oninput="updateDvrPasswordFilterGas(\'kode\', this.value)" placeholder="Ketik kode toko (T...) atau nama..." class="w-full pl-8 pr-3 py-1.5 text-xs glass-input rounded-lg" /></div></div>' +
+      '<div class="sm:col-span-3"><label class="block text-[11px] font-medium t-sub mb-1">AM</label>' +
+      '<select id="dvr-pwd-filter-am" onchange="updateDvrPasswordFilterGas(\'am\', this.value)" class="w-full px-3 py-1.5 text-xs glass-input rounded-lg">' +
+      '<option value="">Semua AM</option>' + amOpts.map(function(a) { return '<option value="' + esc(a) + '"' + (state.dvrPwdAm === a ? ' selected' : '') + '>' + esc(a) + '</option>'; }).join('') +
+      '</select></div>' +
+      '<div class="sm:col-span-3"><label class="block text-[11px] font-medium t-sub mb-1">AS</label>' +
+      '<select id="dvr-pwd-filter-as" onchange="updateDvrPasswordFilterGas(\'as\', this.value)" class="w-full px-3 py-1.5 text-xs glass-input rounded-lg">' +
+      '<option value="">Semua AS</option>' + asOpts.map(function(a) { return '<option value="' + esc(a) + '"' + (state.dvrPwdAs === a ? ' selected' : '') + '>' + esc(a) + '</option>'; }).join('') +
+      '</select></div>' +
+      '<div class="sm:col-span-1 flex justify-end"><button type="button" onclick="resetDvrPasswordFilterGas()" title="Reset Filter" class="w-full sm:w-auto px-3 py-1.5 rounded-lg t-ghost-btn inline-flex items-center justify-center"><i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i></button></div>' +
+      '</div>' +
+      '<div class="flex flex-wrap items-center justify-end gap-2">' +
+      '<button id="dvr-pwd-copy-btn" type="button" onclick="copyDvrPasswordsGas()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold t-ghost-btn"><i data-lucide="copy" class="w-3.5 h-3.5"></i><span>Salin Rapi</span></button>' +
+      '<button id="dvr-pwd-jpg-btn" type="button" onclick="downloadDvrPasswordsJpegGas()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold t-btn-primary"><i data-lucide="download" class="w-3.5 h-3.5"></i><span>Download JPEG</span></button>' +
+      '</div></div>' +
+      '<div id="dvr-pwd-table-wrap" class="p-4 overflow-auto flex-1"></div>';
+
+    renderDvrPasswordTableOnlyGas();
+    safeCreateIcons();
+  }
+
+  function renderDvrPasswordTableOnlyGas() {
+    var rows = getFilteredDvrPasswordRowsGas();
+    window._lastDvrPwdRows = rows;
+    var subEl = document.getElementById('dvr-pwd-subtitle');
+    var wrapEl = document.getElementById('dvr-pwd-table-wrap');
+    var copyBtn = document.getElementById('dvr-pwd-copy-btn');
+    var jpgBtn = document.getElementById('dvr-pwd-jpg-btn');
+    if (subEl) subEl.textContent = rows.length + ' data ditemukan dari inputan DVR';
+    if (copyBtn) copyBtn.disabled = rows.length === 0;
+    if (jpgBtn) jpgBtn.disabled = rows.length === 0;
+    if (!wrapEl) return;
+
+    if (!rows.length) {
+      wrapEl.innerHTML = '<div class="text-center py-10 text-xs t-muted">Tidak ada data Password DVR yang cocok dengan filter saat ini.</div>';
+      return;
+    }
+
+    var isAll = state.dvrPwdRole === 'ALL';
+    wrapEl.innerHTML = '<div class="overflow-x-auto border t-border rounded-xl"><table class="w-full text-left border-collapse text-xs"><thead>' +
+      '<tr class="t-table-head border-b t-border text-[11px] font-semibold t-muted uppercase">' +
+      '<th class="px-3 py-2.5 whitespace-nowrap">Kode Toko</th>' +
+      '<th class="px-3 py-2.5 whitespace-nowrap">Nama Toko</th>' +
+      '<th class="px-3 py-2.5 whitespace-nowrap">AM</th>' +
+      '<th class="px-3 py-2.5 whitespace-nowrap">AS</th>' +
+      '<th class="px-3 py-2.5 whitespace-nowrap">User</th>' +
+      '<th class="px-3 py-2.5 whitespace-nowrap">Password</th></tr></thead>' +
+      '<tbody class="divide-y t-divide">' + rows.map(function(row) {
+        return '<tr class="t-table-row">' +
+          '<td class="px-3 py-2 whitespace-nowrap font-mono-tabular font-bold t-accent">' + esc(row.kode) + '</td>' +
+          '<td class="px-3 py-2 whitespace-nowrap font-medium t-text">' + esc(row.nama) + '</td>' +
+          '<td class="px-3 py-2 whitespace-nowrap t-sub">' + esc(row.am) + '</td>' +
+          '<td class="px-3 py-2 whitespace-nowrap t-sub">' + esc(row.as) + '</td>' +
+          '<td class="px-3 py-2 whitespace-nowrap font-mono-tabular t-text">' +
+          (isAll ? '<span class="inline-block mr-1.5 px-1.5 py-0.5 text-[10px] font-bold rounded t-badge-soft">' + esc(row.role) + '</span>' : '') +
+          esc(row.user) + '</td>' +
+          '<td class="px-3 py-2 whitespace-nowrap font-mono-tabular font-semibold t-text">' + esc(row.password) + '</td></tr>';
+      }).join('') + '</tbody></table></div>';
+  }
+
+  function copyDvrPasswordsGas() {
+    var rows = window._lastDvrPwdRows || getFilteredDvrPasswordRowsGas();
+    var role = state.dvrPwdRole;
+    if (!rows.length || !role) return;
+    var roleLabel = role === 'ALL' ? 'SEMUA USER' : role;
+    var pad = function(val, len) {
+      var s = String(val || '-');
+      return s.length >= len ? s.slice(0, len) : s + new Array(len - s.length + 1).join(' ');
+    };
+    var userDisplay = function(r) { return role === 'ALL' ? ('[' + r.role + '] ' + r.user) : r.user; };
+    var maxKode = 4, maxNama = 9, maxAm = 2, maxAs = 2, maxUser = 4;
+    rows.forEach(function(r) {
+      if (r.kode.length > maxKode) maxKode = r.kode.length;
+      if (r.nama.length > maxNama) maxNama = r.nama.length;
+      if (r.am.length > maxAm) maxAm = r.am.length;
+      if (r.as.length > maxAs) maxAs = r.as.length;
+      var ul = userDisplay(r).length;
+      if (ul > maxUser) maxUser = ul;
+    });
+    if (maxNama > 26) maxNama = 26;
+    if (maxAm > 12) maxAm = 12;
+    if (maxAs > 8) maxAs = 8;
+    if (maxUser > 22) maxUser = 22;
+
+    var headerLine = pad('KODE', maxKode) + ' | ' + pad('NAMA TOKO', maxNama) + ' | ' + pad('AM', maxAm) + ' | ' + pad('AS', maxAs) + ' | ' + pad('USER', maxUser) + ' | PASSWORD';
+    var sep = new Array(Math.min(120, headerLine.length + 12) + 1).join('-');
+    var lines = ['PASSWORD DVR - ' + roleLabel, 'Total: ' + rows.length + ' data', sep, headerLine, sep];
+    rows.forEach(function(r) {
+      lines.push(pad(r.kode, maxKode) + ' | ' + pad(r.nama, maxNama) + ' | ' + pad(r.am, maxAm) + ' | ' + pad(r.as, maxAs) + ' | ' + pad(userDisplay(r), maxUser) + ' | ' + r.password);
+    });
+    var text = lines.join('\n');
+
+    var done = function() {
+      showToast('Data Password DVR berhasil disalin.');
+      var btn = document.getElementById('dvr-pwd-copy-btn');
+      if (btn) {
+        btn.innerHTML = '<i data-lucide="check" class="w-3.5 h-3.5 t-success"></i><span>Tersalin!</span>';
+        safeCreateIcons();
+        setTimeout(function() {
+          if (btn) {
+            btn.innerHTML = '<i data-lucide="copy" class="w-3.5 h-3.5"></i><span>Salin Rapi</span>';
+            safeCreateIcons();
+          }
+        }, 1800);
+      }
+    };
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(function() {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        done();
+      });
+    } else {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      done();
+    }
+  }
+
+  function downloadDvrPasswordsJpegGas() {
+    var rows = window._lastDvrPwdRows || getFilteredDvrPasswordRowsGas();
+    var role = state.dvrPwdRole;
+    if (!rows.length || !role) return;
+    var roleLabel = role === 'ALL' ? 'SEMUA USER' : role;
+    var width = 920;
+    var padX = 18;
+    var titleH = 54;
+    var headH = 26;
+    var rowH = 22;
+    var footH = 22;
+    var totalH = titleH + headH + rows.length * rowH + footH + 12;
+
+    var canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = totalH;
+    var ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, width, totalH);
+
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(0, 0, width, titleH);
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = 'bold 16px sans-serif';
+    ctx.fillText('PASSWORD DVR - ' + roleLabel, padX, 24);
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '11px sans-serif';
+    var fParts = [];
+    if (state.dvrPwdKode) fParts.push('Toko: ' + String(state.dvrPwdKode).toUpperCase());
+    if (state.dvrPwdAm) fParts.push('AM: ' + state.dvrPwdAm);
+    if (state.dvrPwdAs) fParts.push('AS: ' + state.dvrPwdAs);
+    var subText = 'Total: ' + rows.length + ' data' + (fParts.length ? (' | ' + fParts.join(' · ')) : '') + ' | ' + new Date().toLocaleDateString('id-ID');
+    ctx.fillText(subText, padX, 43);
+
+    var cols = [
+      { label: 'KODE', x: padX, w: 66 },
+      { label: 'NAMA TOKO', x: padX + 66, w: 264 },
+      { label: 'AM', x: padX + 330, w: 112 },
+      { label: 'AS', x: padX + 442, w: 72 },
+      { label: 'USER', x: padX + 514, w: 185 },
+      { label: 'PASSWORD', x: padX + 699, w: 185 }
+    ];
+
+    var clipText = function(text, maxW) {
+      var s = String(text || '-');
+      if (ctx.measureText(s).width <= maxW) return s;
+      while (s.length > 1 && ctx.measureText(s + '..').width > maxW) {
+        s = s.slice(0, -1);
+      }
+      return s + '..';
+    };
+
+    var headY = titleH;
+    ctx.fillStyle = '#e2e8f0';
+    ctx.fillRect(padX - 4, headY, width - (padX - 4) * 2, headH);
+    ctx.fillStyle = '#0f172a';
+    ctx.font = 'bold 10px sans-serif';
+    cols.forEach(function(c) { ctx.fillText(c.label, c.x + 2, headY + 17); });
+
+    ctx.font = '10px monospace';
+    rows.forEach(function(r, idx) {
+      var y = headY + headH + idx * rowH;
+      if (idx % 2 === 1) {
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(padX - 4, y, width - (padX - 4) * 2, rowH);
+      }
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 0.6;
+      ctx.beginPath();
+      ctx.moveTo(padX - 4, y + rowH);
+      ctx.lineTo(width - (padX - 4), y + rowH);
+      ctx.stroke();
+
+      var userLabel = role === 'ALL' ? ('[' + r.role + '] ' + r.user) : r.user;
+      var vals = [r.kode, r.nama, r.am, r.as, userLabel, r.password];
+      vals.forEach(function(v, ci) {
+        ctx.fillStyle = ci === 0 ? '#0369a1' : (ci === 5 ? '#0f172a' : '#334155');
+        ctx.font = (ci === 0 || ci === 5) ? 'bold 10px monospace' : '10px monospace';
+        ctx.fillText(clipText(v, cols[ci].w - 8), cols[ci].x + 2, y + 14);
+      });
+    });
+
+    ctx.fillStyle = '#64748b';
+    ctx.font = '10px sans-serif';
+    ctx.fillText('IC Support Aceh - Password DVR', padX, totalH - 8);
+
+    var dataUrl = canvas.toDataURL('image/jpeg', 0.62);
+    var a = document.createElement('a');
+    var stamp = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+    a.href = dataUrl;
+    a.download = 'PASSWORD_DVR_' + role + '_' + stamp + '.jpg';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  }
+
   function openFeedbackModalGas() {
     state.feedbackMessages = loadFeedbackMessagesGas();
     var modal = document.getElementById('saya-feedback-modal');
@@ -4702,15 +5256,12 @@
       '<div class="text-[11px] t-muted mt-0.5">entri laporan Anda</div></button></div>' +
       '<div class="border-t t-border p-3.5 sm:p-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">' + modsHtml + '</div></div></section>' +
       '<section class="glass-card rounded-2xl overflow-hidden divide-y t-divide">' +
-      '<div><button type="button" onclick="toggleSayaEditReport()" aria-expanded="' + (state.sayaEditReportExpanded ? 'true' : 'false') + '" class="w-full px-4 sm:px-5 py-4 flex items-center justify-between gap-3 text-left t-table-row transition-colors">' +
-      '<span class="flex items-center gap-3 min-w-0"><i data-lucide="file-pen-line" class="w-5 h-5 t-accent shrink-0 stroke-[1.75]"></i>' +
-      '<span class="block text-sm font-semibold t-text">Edit Laporan</span></span>' +
-      '<i data-lucide="chevron-down" class="w-4 h-4 t-muted shrink-0 transition-transform duration-150 ' + (state.sayaEditReportExpanded ? 'rotate-180' : '') + '"></i></button>' +
-      editReportSubHtml + '</div>' +
-      '<div class="p-4 sm:p-5 space-y-3">' +
-      '<div class="flex items-center gap-2.5"><i data-lucide="palette" class="w-5 h-5 t-accent shrink-0 stroke-[1.75]"></i>' +
-      '<div class="text-sm font-bold t-text">Tema Tampilan</div></div>' +
-      '<div class="grid grid-cols-2 sm:grid-cols-4 gap-2">' + themeHtml + '</div></div>' +
+      (canAccessDvrPasswordGas()
+        ? '<button type="button" onclick="openDvrPasswordModalGas()" class="w-full px-4 sm:px-5 py-4 flex items-center justify-between gap-3 text-left t-table-row transition-colors">' +
+          '<span class="flex items-center gap-3 min-w-0"><i data-lucide="key-round" class="w-5 h-5 t-accent shrink-0 stroke-[1.75]"></i>' +
+          '<span class="block text-sm font-semibold t-text">Password DVR</span></span>' +
+          '<span class="px-2 py-0.5 text-[10px] font-bold rounded-full t-owner-badge shrink-0">AKSES</span></button>'
+        : '') +
       '<button type="button" onclick="openFeedbackModalGas()" class="w-full px-4 sm:px-5 py-4 flex items-center justify-between gap-3 text-left t-table-row transition-colors">' +
       '<span class="flex items-center gap-3 min-w-0"><i data-lucide="message-square-plus" class="w-5 h-5 t-accent shrink-0 stroke-[1.75]"></i>' +
       '<span class="block text-sm font-semibold t-text">Beri Masukan</span></span>' +
@@ -4917,14 +5468,43 @@
     }
   }
 
-  function openModuleDetailModal(kind, title, subtitle, rows) {
+  const BRANKAS_RINCIAN_FIELDS_GAS = [
+    'NON RRAK < 1 BLN',
+    'BON PROSES KLAIM < 1 BLN',
+    'HUTANG PRIBADI',
+    'HUTANG VARIANCE',
+    'STRUK BARANG HILANG / LAIN - LAIN',
+    'BON > 1 BULAN',
+    'HUTANG PERSONIL NON AKTIF',
+    'BON PROSES KLAIM > 1 BLN'
+  ];
+
+  function openModuleDetailModal(kind, title, subtitle, rows, extra) {
     const titleEl = document.getElementById('detail-info-title');
     const subEl = document.getElementById('detail-info-subtitle');
     const bodyEl = document.getElementById('detail-info-body');
     if (titleEl) titleEl.textContent = title || 'Detail';
     if (subEl) subEl.textContent = subtitle || '';
     if (bodyEl) {
-      if (!rows || !rows.length) {
+      if (kind === 'BRANKAS_RINCIAN_SUMMARY') {
+        const srcRows = rows || [];
+        const grandTotal = srcRows.reduce(function(s, r) { return s + calcBrangkas(r).rincian; }, 0);
+        bodyEl.innerHTML = '<div class="overflow-x-auto border t-border rounded-xl"><table class="w-full text-left border-collapse text-xs"><thead>' +
+          '<tr class="t-table-head border-b t-border text-[11px] font-semibold t-muted uppercase">' +
+          '<th class="px-3.5 py-2.5 w-10 text-center">No</th><th class="px-3.5 py-2.5">Rincian Dokumen &amp; Pertanggungjawaban</th><th class="px-3.5 py-2.5 text-right whitespace-nowrap">Jumlah Toko</th><th class="px-3.5 py-2.5 text-right whitespace-nowrap">Total Nominal</th></tr></thead>' +
+          '<tbody class="divide-y t-divide">' + BRANKAS_RINCIAN_FIELDS_GAS.map(function(field, idx) {
+            const tot = srcRows.reduce(function(s, r) { return s + num(r[field]); }, 0);
+            const cnt = srcRows.filter(function(r) { return num(r[field]) !== 0; }).length;
+            return '<tr class="t-table-row">' +
+              '<td class="px-3.5 py-2.5 text-center font-mono-tabular t-muted">' + (idx + 1) + '</td>' +
+              '<td class="px-3.5 py-2.5 font-semibold t-text">' + esc(field) + '</td>' +
+              '<td class="px-3.5 py-2.5 whitespace-nowrap text-right font-mono-tabular t-sub">' + cnt + ' toko</td>' +
+              '<td class="px-3.5 py-2.5 whitespace-nowrap text-right font-mono-tabular font-bold t-text">' + rp(tot) + '</td></tr>';
+          }).join('') + '</tbody>' +
+          '<tfoot><tr class="t-table-head border-t t-border font-bold">' +
+          '<td colspan="3" class="px-3.5 py-3 text-right uppercase text-[11px] t-text">Total Rincian Keseluruhan</td>' +
+          '<td class="px-3.5 py-3 whitespace-nowrap text-right font-mono-tabular t-accent text-sm">' + rp(grandTotal) + '</td></tr></tfoot></table></div>';
+      } else if (!rows || !rows.length) {
         bodyEl.innerHTML = '<div class="py-10 text-center text-xs t-muted">Tidak ada daftar toko untuk kategori ini.</div>';
       } else if (kind === 'DVR') {
         bodyEl.innerHTML = '<div class="overflow-x-auto border t-border rounded-xl"><table class="w-full text-left border-collapse text-xs"><thead>' +
@@ -4946,10 +5526,36 @@
               (!ketCo && !areaRusak ? '<span class="t-muted">-</span>' : '') +
               '</td></tr>';
           }).join('') + '</tbody></table></div>';
+      } else if (kind === 'BRANKAS_SELISIH_AKHIR') {
+        bodyEl.innerHTML = '<div class="overflow-x-auto border t-border rounded-xl"><table class="w-full text-left border-collapse text-xs"><thead>' +
+          '<tr class="t-table-head border-b t-border text-[11px] font-semibold t-muted uppercase">' +
+          '<th class="px-3.5 py-2.5 whitespace-nowrap">Toko</th><th class="px-3.5 py-2.5 whitespace-nowrap">AM / AS</th><th class="px-3.5 py-2.5 whitespace-nowrap">PIC SO Kas</th><th class="px-3.5 py-2.5 text-right whitespace-nowrap">Selisih Akhir</th><th class="px-3.5 py-2.5 min-w-[200px]">Penjelasan</th></tr></thead>' +
+          '<tbody class="divide-y t-divide">' + rows.map(function(r) {
+            const c = calcBrangkas(r);
+            const penj = String(r['PENJELASAN LAINNYA'] || '').trim();
+            return '<tr class="t-table-row">' +
+              '<td class="px-3.5 py-2.5 whitespace-nowrap align-top"><div class="font-semibold t-text"><span class="font-mono-tabular t-accent">' + esc(r['KODE TOKO']) + '</span> — ' + esc(r['NAMA TOKO']) + '</div><div class="text-[11px] t-muted font-mono-tabular mt-0.5">' + tglId(r['TGL KUNJUNGAN']) + '</div></td>' +
+              '<td class="px-3.5 py-2.5 whitespace-nowrap align-top t-sub">' + esc(r['AM'] || '-') + ' / ' + esc(r['AS'] || '-') + '</td>' +
+              '<td class="px-3.5 py-2.5 whitespace-nowrap align-top t-sub">' + esc(r['PIC SO KAS'] || '-') + '</td>' +
+              '<td class="px-3.5 py-2.5 whitespace-nowrap align-top text-right font-mono-tabular font-bold ' + (c.akhir !== 0 ? 't-danger' : 't-success') + '">' + rp(c.akhir) + '</td>' +
+              '<td class="px-3.5 py-2.5 align-top t-sub">' + esc(penj || '-') + '</td></tr>';
+          }).join('') + '</tbody></table></div>';
+      } else if (kind === 'BRANKAS_SINGLE_RINCIAN') {
+        const fieldKey = String(extra || '');
+        bodyEl.innerHTML = '<div class="overflow-x-auto border t-border rounded-xl"><table class="w-full text-left border-collapse text-xs"><thead>' +
+          '<tr class="t-table-head border-b t-border text-[11px] font-semibold t-muted uppercase">' +
+          '<th class="px-3.5 py-2.5 whitespace-nowrap">Toko</th><th class="px-3.5 py-2.5 whitespace-nowrap">AM / AS</th><th class="px-3.5 py-2.5 whitespace-nowrap">PIC SO Kas</th><th class="px-3.5 py-2.5 text-right whitespace-nowrap">' + esc(fieldKey) + '</th></tr></thead>' +
+          '<tbody class="divide-y t-divide">' + rows.map(function(r) {
+            return '<tr class="t-table-row">' +
+              '<td class="px-3.5 py-2.5 whitespace-nowrap"><div class="font-semibold t-text"><span class="font-mono-tabular t-accent">' + esc(r['KODE TOKO']) + '</span> — ' + esc(r['NAMA TOKO']) + '</div><div class="text-[11px] t-muted font-mono-tabular mt-0.5">' + tglId(r['TGL KUNJUNGAN']) + '</div></td>' +
+              '<td class="px-3.5 py-2.5 whitespace-nowrap t-sub">' + esc(r['AM'] || '-') + ' / ' + esc(r['AS'] || '-') + '</td>' +
+              '<td class="px-3.5 py-2.5 whitespace-nowrap t-sub">' + esc(r['PIC SO KAS'] || '-') + '</td>' +
+              '<td class="px-3.5 py-2.5 whitespace-nowrap text-right font-mono-tabular font-bold t-text">' + rp(r[fieldKey]) + '</td></tr>';
+          }).join('') + '</tbody></table></div>';
       } else if (kind === 'BRANKAS') {
         bodyEl.innerHTML = '<div class="overflow-x-auto border t-border rounded-xl"><table class="w-full text-left border-collapse text-xs"><thead>' +
           '<tr class="t-table-head border-b t-border text-[11px] font-semibold t-muted uppercase">' +
-          '<th class="px-3.5 py-2.5 whitespace-nowrap">Toko</th><th class="px-3.5 py-2.5 whitespace-nowrap">AM / AS</th><th class="px-3.5 py-2.5 whitespace-nowrap">PIC SO Kas</th><th class="px-3.5 py-2.5 text-right whitespace-nowrap">Catatan (A)</th><th class="px-3.5 py-2.5 text-right whitespace-nowrap">Fisik (B)</th><th class="px-3.5 py-2.5 text-right whitespace-nowrap">Selisih (B-A)</th><th class="px-3.5 py-2.5 text-right whitespace-nowrap">Selisih Akhir</th></tr></thead>' +
+          '<th class="px-3.5 py-2.5 whitespace-nowrap">Toko</th><th class="px-3.5 py-2.5 whitespace-nowrap">AM / AS</th><th class="px-3.5 py-2.5 whitespace-nowrap">PIC SO Kas</th><th class="px-3.5 py-2.5 text-right whitespace-nowrap">Catatan (A)</th><th class="px-3.5 py-2.5 text-right whitespace-nowrap">Fisik (B)</th><th class="px-3.5 py-2.5 text-right whitespace-nowrap">Selisih (B-A)</th><th class="px-3.5 py-2.5 text-right whitespace-nowrap">Total Rincian</th><th class="px-3.5 py-2.5 text-right whitespace-nowrap">Selisih Akhir</th></tr></thead>' +
           '<tbody class="divide-y t-divide">' + rows.map(function(r) {
             const c = calcBrangkas(r);
             return '<tr class="t-table-row">' +
@@ -4959,6 +5565,7 @@
               '<td class="px-3.5 py-2.5 whitespace-nowrap text-right font-mono-tabular t-sub">' + rp(r['A. UANG BERDASARKAN CATATAN']) + '</td>' +
               '<td class="px-3.5 py-2.5 whitespace-nowrap text-right font-mono-tabular t-sub">' + rp(r['B. FISIK UANG']) + '</td>' +
               '<td class="px-3.5 py-2.5 whitespace-nowrap text-right font-mono-tabular font-bold ' + (c.ba < 0 ? 't-danger' : 't-text') + '">' + rp(c.ba) + '</td>' +
+              '<td class="px-3.5 py-2.5 whitespace-nowrap text-right font-mono-tabular font-semibold t-sub">' + rp(c.rincian) + '</td>' +
               '<td class="px-3.5 py-2.5 whitespace-nowrap text-right font-mono-tabular font-bold ' + (c.akhir !== 0 ? 't-danger' : 't-success') + '">' + rp(c.akhir) + '</td></tr>';
           }).join('') + '</tbody></table></div>';
       } else if (kind === 'NBR') {
@@ -5048,8 +5655,8 @@
     } else if (action === 'brankas-fisik') {
       openModuleDetailModal('BRANKAS', 'Detail Fisik Uang (B) SO Brankas', rows.length + ' toko diurutkan dari Fisik Uang (B) terbesar.', rows.slice().sort(function(a, b) { return num(b['B. FISIK UANG']) - num(a['B. FISIK UANG']); }));
     } else if (action === 'brankas-rincian') {
-      const rRows = rows.filter(function(r) { return calcBrangkas(r).rincian > 0; }).sort(function(a, b) { return calcBrangkas(b).rincian - calcBrangkas(a).rincian; });
-      openModuleDetailModal('BRANKAS', 'Detail Rincian Dokumen & Pertanggungjawaban', rRows.length + ' toko memiliki rincian bon / klaim / hutang.', rRows.length ? rRows : rows);
+      const rCount = rows.filter(function(r) { return calcBrangkas(r).rincian > 0; }).length;
+      openModuleDetailModal('BRANKAS_RINCIAN_SUMMARY', 'Total Rincian Dokumen & Pertanggungjawaban', 'Akumulasi per kategori rincian dari ' + rows.length + ' data SO Brankas (' + rCount + ' kunjungan memiliki rincian).', rows);
     } else if (action === 'nbr-all' || action === 'nbr-nominal') {
       openModuleDetailModal('NBR', action === 'nbr-nominal' ? 'Detail Nominal Kerugian NBR' : 'Detail Laporan NBR', rows.length + ' laporan NBR diurutkan dari kerugian terbesar.', rows.slice().sort(function(a, b) { return calcNbr(b) - calcNbr(a); }));
     } else if (action === 'nbr-expired') {
@@ -5123,7 +5730,7 @@
         '<section class="grid grid-cols-1 lg:grid-cols-2 gap-6">' +
         '<div class="glass-card glass-card-hover rounded-xl p-5"><div class="text-sm font-bold t-text mb-3 font-display">Trend Selisih Brankas (B - A) per AM</div><div id="wrap-mod-brg-am" class="h-64"><canvas id="chart-mod-brg-am"></canvas></div></div>' +
         '<div class="glass-card glass-card-hover rounded-xl p-5"><div class="text-sm font-bold t-text mb-3 font-display">Minus Selisih (B - A) per AS</div><div id="wrap-mod-brg-as" class="h-64"><canvas id="chart-mod-brg-as"></canvas></div></div>' +
-        '<div class="glass-card glass-card-hover rounded-xl p-5"><div id="mini-chart-title" class="text-sm font-bold t-text mb-3 font-display"></div><div class="h-64"><canvas id="chart-mod"></canvas></div></div>' +
+        '<div class="glass-card glass-card-hover rounded-xl p-5"><div id="mini-chart-title" class="text-sm font-bold t-text mb-3 font-display"></div><div class="h-80"><canvas id="chart-mod"></canvas></div></div>' +
         '<div class="glass-card glass-card-hover rounded-xl p-5"><div class="text-sm font-bold t-text mb-3 font-display">Trend 10 Toko Tertinggi Minus (-) Selisih (B - A)</div><div id="wrap-mod-brg-minus" class="h-64"><canvas id="chart-mod-brg-minus"></canvas></div></div>' +
         '<div class="lg:col-span-2 glass-card glass-card-hover rounded-xl p-5"><div class="text-sm font-bold t-text mb-3 font-display">Trend Akumulasi Selisih (B - A) berdasarkan Wilayah</div><div class="h-64"><canvas id="chart-mod-brg-wil"></canvas></div></div>' +
         '</section>';
@@ -5393,8 +6000,6 @@
       const sumBA = rows.reduce((s, r) => s + calcBrangkas(r).ba, 0);
       const sumRincian = rows.reduce((s, r) => s + calcBrangkas(r).rincian, 0);
       const sumAkh = rows.reduce((s, r) => s + calcBrangkas(r).akhir, 0);
-      const sumBon = rows.reduce((s, r) => s + num(r['NON RRAK < 1 BLN']) + num(r['BON PROSES KLAIM < 1 BLN']) + num(r['BON > 1 BULAN']) + num(r['BON PROSES KLAIM > 1 BLN']), 0);
-      const sumHutang = rows.reduce((s, r) => s + num(r['HUTANG PRIBADI']) + num(r['HUTANG VARIANCE']) + num(r['HUTANG PERSONIL NON AKTIF']) + num(r['STRUK BARANG HILANG / LAIN - LAIN']), 0);
       const minusCount = rows.filter(function(r) { return calcBrangkas(r).ba < 0; }).length;
 
       const selisihCardHtml =
@@ -5411,24 +6016,34 @@
         clickableCard('Total Rincian Dokumen & Pertanggungjawaban', rp(sumRincian), 'handleModuleKpiClick(\'brankas-rincian\')');
 
       titleEl.textContent = 'Komposisi Rincian SO Kas & Selisih Akhir (Rp)';
-      const bars = [['Total Bon & Klaim', sumBon], ['Hutang & Lainnya', sumHutang], ['Selisih Akhir', Math.abs(sumAkh)]].sort((a,b) => b[1] - a[1]);
-      const vals = bars.map(b => b[1]);
+      const bars = BRANKAS_RINCIAN_FIELDS_GAS.map(function(field) {
+        const val = rows.reduce(function(s, r) { return s + num(r[field]); }, 0);
+        return { label: field, field: field, val: val, rawVal: val };
+      });
+      bars.push({ label: 'Selisih Akhir', field: 'SELISIH_AKHIR', val: Math.abs(sumAkh), rawVal: sumAkh });
+      bars.sort(function(a, b) { return b.val - a.val; });
+      const vals = bars.map(function(b) { return b.val; });
       state.charts.mod = new Chart(document.getElementById('chart-mod'), {
         type: 'bar',
-        plugins: [createLabelsPlugin()],
-        data: { labels: bars.map(b => b[0]), datasets: [makeGlassDataset(vals, 'risk')] },
-        options: glassBarOptions(null, false, null, function(idx) {
-          const lbl = bars[idx] && bars[idx][0];
-          if (!lbl) return;
-          let filtered = rows;
-          if (lbl === 'Total Bon & Klaim') {
-            filtered = rows.filter(function(r) { return num(r['NON RRAK < 1 BLN']) + num(r['BON PROSES KLAIM < 1 BLN']) + num(r['BON > 1 BULAN']) + num(r['BON PROSES KLAIM > 1 BLN']) > 0; });
-          } else if (lbl === 'Hutang & Lainnya') {
-            filtered = rows.filter(function(r) { return num(r['HUTANG PRIBADI']) + num(r['HUTANG VARIANCE']) + num(r['HUTANG PERSONIL NON AKTIF']) + num(r['STRUK BARANG HILANG / LAIN - LAIN']) > 0; });
-          } else if (lbl === 'Selisih Akhir') {
-            filtered = rows.filter(function(r) { return calcBrangkas(r).akhir !== 0; });
+        plugins: [createLabelsPlugin(function(_raw, idx) { const b = bars[idx]; return b ? fmtSigned(b.rawVal) : ''; })],
+        data: { labels: bars.map(function(b) { return b.label; }), datasets: [makeGlassDataset(vals, 'risk', true)] },
+        options: glassBarOptions(null, true, function(ctx) {
+          const b = bars[ctx.dataIndex];
+          return b ? (b.label + ': ' + rp(b.rawVal)) : '';
+        }, function(idx) {
+          const b = bars[idx];
+          if (!b) return;
+          if (b.field === 'SELISIH_AKHIR') {
+            const filtered = rows.filter(function(r) { return calcBrangkas(r).akhir !== 0; }).sort(function(a, c) {
+              return Math.abs(calcBrangkas(c).akhir) - Math.abs(calcBrangkas(a).akhir);
+            });
+            openModuleDetailModal('BRANKAS_SELISIH_AKHIR', 'Detail Brankas — Selisih Akhir', filtered.length + ' kunjungan toko dengan Selisih Akhir ≠ Rp 0.', filtered);
+            return;
           }
-          openModuleDetailModal('BRANKAS', 'Detail Brankas — ' + lbl, filtered.length + ' kunjungan toko dengan kategori ' + lbl + '.', filtered);
+          const filtered = rows.filter(function(r) { return num(r[b.field]) !== 0; }).sort(function(a, c) {
+            return num(c[b.field]) - num(a[b.field]);
+          });
+          openModuleDetailModal('BRANKAS_SINGLE_RINCIAN', 'Detail Brankas — ' + b.label, filtered.length + ' kunjungan toko dengan nominal ' + b.label + ' ≠ Rp 0.', filtered, b.field);
         })
       });
 
