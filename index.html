@@ -716,6 +716,31 @@
     box-shadow: var(--t-card-hover-shadow);
   }
 
+  @media (max-width: 639px) {
+    .kpi-group-card {
+      background: var(--t-card-bg);
+      border: 1px solid var(--t-card-border);
+      box-shadow: var(--t-card-shadow);
+      backdrop-filter: blur(var(--t-card-blur)) saturate(150%);
+      -webkit-backdrop-filter: blur(var(--t-card-blur)) saturate(150%);
+      border-radius: 0.75rem;
+      overflow: hidden;
+      gap: 0 !important;
+    }
+    .kpi-group-card > * {
+      background: transparent !important;
+      border: 0 !important;
+      box-shadow: none !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      border-radius: 0 !important;
+      transform: none !important;
+    }
+    .kpi-group-card > * + * {
+      border-top: 1px solid var(--t-divide) !important;
+    }
+  }
+
   button,
   .btn-interactive {
     transition:
@@ -4547,8 +4572,10 @@
 
     if (key === 'ALL_STORES') {
       var totalUnique = countUniqueStoresGas(allRows);
+      var allPicRowsModal = [].concat(state.dvr || [], state.brankas || [], state.nbr || [], state.aktiva || [], state.lhp || []);
+      var allPicUniqueModal = countUniqueStoresGas(allPicRowsModal);
       if (titleEl) titleEl.textContent = 'Detail Toko Dikunjungi';
-      if (subEl) subEl.textContent = totalUnique + ' / ' + totalMaster + ' toko (' + pct(totalUnique, totalMaster) + ')';
+      if (subEl) subEl.textContent = 'Saya : ' + totalUnique + ' / ' + allPicUniqueModal + ' toko dikunjungi (' + pct(totalUnique, allPicUniqueModal) + ')';
       var storeMap = {};
       allEntries.forEach(function(e) {
         var kd = String(e.record['KODE TOKO'] || '').trim().toUpperCase();
@@ -4583,13 +4610,14 @@
     var meta = metaList.find(function(m) { return m.id === key; });
     var source = key === 'ALL_REPORTS' ? allEntries : allEntries.filter(function(e) { return e.mod === key; });
     if (key === 'ALL_REPORTS') {
+      var allPicReportsModal = (state.dvr || []).length + (state.brankas || []).length + (state.nbr || []).length + (state.aktiva || []).length + (state.lhp || []).length;
       if (titleEl) titleEl.textContent = 'Detail Total Laporan Anda';
-      if (subEl) subEl.textContent = allEntries.length + ' entri laporan';
+      if (subEl) subEl.textContent = 'Saya : ' + allEntries.length + ' / ' + allPicReportsModal + ' entri laporan (' + pct(allEntries.length, allPicReportsModal) + ')';
     } else {
       var modUnique = countUniqueStoresGas(source.map(function(e) { return e.record; }));
-      var modTarget = key === 'LHP' ? getLhpTotalStoresGas(state.daftarToko) : totalMaster;
+      var allPicModUnique = countUniqueStoresGas(getAllRowsByModGas(key));
       if (titleEl) titleEl.textContent = 'Detail ' + (meta ? meta.label : key);
-      if (subEl) subEl.textContent = modUnique + ' / ' + modTarget + ' toko (' + pct(modUnique, modTarget) + ')';
+      if (subEl) subEl.textContent = 'Saya : ' + modUnique + ' / ' + allPicModUnique + ' toko (' + pct(modUnique, allPicModUnique) + ')';
     }
     var filtered = q ? source.filter(function(e) {
       return [e.modLabel, e.record['KODE TOKO'], e.record['NAMA TOKO'], e.record['ID'], e.record['NOMOR']].some(function(v) {
@@ -5190,10 +5218,17 @@
     const ownerUnread = fbAll.filter(function(m) { return m.status === 'BARU'; }).length;
     const isRealOwner = state.isOwner && sess && String(sess.nip || '').trim() === OWNER_NIP;
 
+    const allPicRows = [].concat(state.dvr || [], state.brankas || [], state.nbr || [], state.aktiva || [], state.lhp || []);
+    const allPicUnique = countUniqueStoresGas(allPicRows);
+    const allPicTotalReports = allPicRows.length;
+    const allPicPctLabel = pct(allPicUnique, totalMaster);
+    const mySharePctLabel = pct(totalUnique, allPicUnique);
+    const myReportsSharePctLabel = pct(totalReports, allPicTotalReports);
     const metaList = getSayaModuleMetaGas();
     const mods = metaList.map(function(m) {
       return Object.assign({}, m, {
         count: countUniqueStoresGas(byMod[m.id] || []),
+        allPicCount: countUniqueStoresGas(getAllRowsByModGas(m.id)),
         targetTotal: m.id === 'LHP' ? lhpTotal : totalMaster
       });
     });
@@ -5210,10 +5245,10 @@
       : '';
 
     const editReportSubHtml = state.sayaEditReportExpanded
-      ? '<div class="px-4 sm:px-5 pb-4 pt-1 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">' +
+      ? '<div class="px-4 sm:px-5 pb-4 pt-1 grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-5 gap-2">' +
         metaList.map(function(m) {
           var cnt = getEditableRowsByModGas(m.id).length;
-          return '<button type="button" onclick="openSayaEditPickerModal(\'' + m.id + '\')" class="last:col-span-2 sm:last:col-span-1 flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl border t-border t-surface-sub hover:opacity-90 transition-opacity text-left">' +
+          return '<button type="button" onclick="openSayaEditPickerModal(\'' + m.id + '\')" class="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl border t-border t-surface-sub hover:opacity-90 transition-opacity text-left">' +
             '<span class="flex items-center gap-2 min-w-0"><i data-lucide="' + m.icon + '" class="w-4 h-4 t-accent shrink-0 stroke-[1.75]"></i>' +
             '<span class="text-xs font-semibold t-text truncate">' + esc(m.label) + '</span></span>' +
             '<span class="text-[10px] font-bold font-mono-tabular px-1.5 py-0.5 rounded-md t-badge-soft shrink-0">' + cnt + '</span></button>';
@@ -5245,20 +5280,22 @@
 
     const modsHtml = mods.map(function(m) {
       const mTarget = m.targetTotal;
-      const mPct = mTarget > 0 ? (m.count / mTarget) * 100 : 0;
-      const mPctClamped = Math.min(100, Math.max(0, mPct));
-      const mPctLabel = pct(m.count, mTarget);
-      return '<button type="button" onclick="openSayaDetailModal(\'' + m.id + '\')" class="last:col-span-2 sm:last:col-span-1 rounded-xl t-surface-sub px-3 py-2.5 text-left hover:opacity-90 transition-opacity flex flex-col gap-2">' +
+      const allPicMPct = mTarget > 0 ? (m.allPicCount / mTarget) * 100 : 0;
+      const allPicMPctClamped = Math.min(100, Math.max(0, allPicMPct));
+      const allPicMPctLabel = pct(m.allPicCount, mTarget);
+      const myShareMPctLabel = pct(m.count, m.allPicCount);
+      return '<button type="button" onclick="openSayaDetailModal(\'' + m.id + '\')" class="rounded-xl t-surface-sub px-3 py-2.5 text-left hover:opacity-90 transition-opacity flex flex-col gap-2">' +
         '<div class="flex items-center justify-between gap-2 w-full">' +
         '<span class="flex items-center gap-1.5 min-w-0">' +
         '<i data-lucide="' + m.icon + '" class="w-4 h-4 t-accent shrink-0 stroke-[1.75]"></i>' +
         '<span class="text-[11px] font-semibold t-muted truncate">' + esc(m.label) + '</span></span>' +
-        '<span class="px-1.5 py-0.5 rounded-md t-badge-soft text-[10px] font-bold font-mono-tabular shrink-0">' + mPctLabel + '</span></div>' +
+        '<span class="px-1.5 py-0.5 rounded-md t-badge-soft text-[10px] font-bold font-mono-tabular shrink-0">' + allPicMPctLabel + '</span></div>' +
         '<div class="flex items-baseline gap-1 font-mono-tabular">' +
-        '<span class="text-base font-bold t-text leading-none">' + m.count + '</span>' +
+        '<span class="text-base font-bold t-text leading-none">' + m.allPicCount + '</span>' +
         '<span class="text-[10px] t-muted leading-none">/ ' + mTarget + ' toko</span></div>' +
         '<div class="h-1.5 w-full rounded-full t-progress-track overflow-hidden">' +
-        '<div class="h-full rounded-full t-progress-fill transition-all duration-300" style="width:' + mPctClamped + '%"></div></div></button>';
+        '<div class="h-full rounded-full t-progress-fill transition-all duration-300" style="width:' + allPicMPctClamped + '%"></div></div>' +
+        '<div class="text-[10px] font-medium t-sub font-mono-tabular">Saya : <strong class="t-text font-semibold">' + m.count + '</strong> toko (' + myShareMPctLabel + ')</div></button>';
     }).join('');
 
     const themeHtml = themeChoices.map(function(t) {
@@ -5300,13 +5337,13 @@
       '<div class="relative z-20 -mt-7 mx-3.5 sm:mx-5 mb-4 glass-card rounded-2xl overflow-hidden border t-border shadow-md">' +
       '<div class="grid grid-cols-2 divide-x t-divide">' +
       '<button type="button" onclick="openSayaDetailModal(\'ALL_STORES\')" class="px-5 sm:px-7 py-4 text-left t-table-row transition-colors"><div class="text-[11px] font-semibold uppercase tracking-wide t-muted">Toko Dikunjungi</div>' +
-      '<div class="mt-1 flex items-baseline gap-2 flex-wrap font-mono-tabular"><span class="text-2xl font-bold t-text">' + totalUnique + '</span>' +
-      '<span class="text-xs font-bold px-2 py-0.5 rounded-md t-badge-soft">' + pctLabel + '</span></div>' +
-      '<div class="text-[11px] t-muted mt-0.5">dari ' + totalMaster + ' master toko</div></button>' +
+      '<div class="mt-1 flex items-baseline gap-2 flex-wrap font-mono-tabular"><span class="text-2xl font-bold t-text">' + allPicUnique + '</span>' +
+      '<span class="text-xs font-bold px-2 py-0.5 rounded-md t-badge-soft">' + allPicPctLabel + '</span></div>' +
+      '<div class="text-[11px] font-semibold t-accent mt-1.5 font-mono-tabular">Saya : ' + totalUnique + ' toko (' + mySharePctLabel + ')</div></button>' +
       '<button type="button" onclick="openSayaDetailModal(\'ALL_REPORTS\')" class="px-5 sm:px-7 py-4 text-left t-table-row transition-colors"><div class="text-[11px] font-semibold uppercase tracking-wide t-muted">Total Laporan</div>' +
-      '<div class="mt-1 font-mono-tabular"><span class="text-2xl font-bold t-accent">' + totalReports + '</span></div>' +
-      '<div class="text-[11px] t-muted mt-0.5">entri laporan Anda</div></button></div>' +
-      '<div class="border-t t-border p-3.5 sm:p-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">' + modsHtml + '</div></div></section>' +
+      '<div class="mt-1 font-mono-tabular"><span class="text-2xl font-bold t-accent">' + allPicTotalReports + '</span></div>' +
+      '<div class="text-[11px] font-semibold t-sub mt-1.5 font-mono-tabular">Saya : ' + totalReports + ' laporan (' + myReportsSharePctLabel + ')</div></button></div>' +
+      '<div class="border-t t-border p-3.5 sm:p-4 grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">' + modsHtml + '</div></div></section>' +
       '<section class="glass-card rounded-2xl overflow-hidden divide-y t-divide">' +
       (canAccessDvrPasswordGas()
         ? '<button type="button" onclick="openDvrPasswordModalGas()" class="w-full px-4 sm:px-5 py-4 flex items-center justify-between gap-3 text-left t-table-row transition-colors">' +
@@ -5339,47 +5376,77 @@
 
   function getLhpTotalStoresGas(stores) {
     if (!Array.isArray(stores) || stores.length === 0) return 0;
-    var colKey = null;
+    var keyMap = {};
     for (var i = 0; i < stores.length; i++) {
       var row = stores[i];
       if (!row || typeof row !== 'object') continue;
       var keys = Object.keys(row);
       for (var k = 0; k < keys.length; k++) {
-        if (keys[k].replace(/\s+/g, ' ').trim().toUpperCase() === 'JLH TOKO ADA TAGIHAN') {
-          colKey = keys[k];
-          break;
+        keyMap[keys[k]] = true;
+      }
+    }
+    var allKeys = Object.keys(keyMap);
+    var normKey = function(s) {
+      return String(s || '').replace(/[\u00a0\s_-]+/g, ' ').trim().toUpperCase();
+    };
+    var colKey = null;
+    for (var a = 0; a < allKeys.length; a++) {
+      if (normKey(allKeys[a]) === 'JLH TOKO ADA TAGIHAN') { colKey = allKeys[a]; break; }
+    }
+    if (!colKey) {
+      for (var b = 0; b < allKeys.length; b++) {
+        var nb = normKey(allKeys[b]);
+        if (nb === 'JUMLAH TOKO ADA TAGIHAN' || nb === 'JML TOKO ADA TAGIHAN' || nb === 'JLH TOKO TAGIHAN' || nb === 'TOKO ADA TAGIHAN') {
+          colKey = allKeys[b]; break;
         }
       }
-      if (colKey) break;
+    }
+    if (!colKey) {
+      for (var c = 0; c < allKeys.length; c++) {
+        var nc = normKey(allKeys[c]);
+        if (nc.indexOf('TOKO') > -1 && nc.indexOf('TAGIHAN') > -1) { colKey = allKeys[c]; break; }
+      }
+    }
+    if (!colKey) {
+      for (var d = 0; d < allKeys.length; d++) {
+        if (normKey(allKeys[d]).indexOf('TAGIHAN') > -1) { colKey = allKeys[d]; break; }
+      }
     }
     if (!colKey) return stores.length;
 
-    var truthy = { 'ADA': 1, 'YA': 1, 'Y': 1, 'YES': 1, 'TRUE': 1, 'V': 1, '✓': 1, '✔': 1, 'ADA TAGIHAN': 1 };
+    var truthy = { 'ADA': 1, 'YA': 1, 'Y': 1, 'YES': 1, 'TRUE': 1, 'V': 1, 'X': 1, 'OK': 1, '✓': 1, '✔': 1, 'ADA TAGIHAN': 1 };
     var nonEmptyCount = 0;
     var truthyCount = 0;
     var nums = [];
     for (var j = 0; j < stores.length; j++) {
       var raw = stores[j] ? stores[j][colKey] : null;
       if (raw === null || raw === undefined) continue;
+      if (typeof raw === 'boolean') {
+        nonEmptyCount++;
+        if (raw) truthyCount++;
+        continue;
+      }
       var str = String(raw).trim();
       if (!str || str === '-') continue;
       nonEmptyCount++;
       var upper = str.toUpperCase().replace(/\s+/g, ' ');
-      if (truthy[upper]) truthyCount++;
-      var cleaned = str.replace(/\s+/g, '').replace(/[.,](?=\d{3}(?:\D|$))/g, '').replace(',', '.');
-      var n = Number(cleaned);
-      if (!isNaN(n) && isFinite(n)) nums.push(n);
+      if (truthy[upper]) { truthyCount++; continue; }
+      var cleaned = str.replace(/\s*toko\s*$/i, '').replace(/\s+/g, '').replace(/[.,](?=\d{3}(?:\D|$))/g, '').replace(',', '.');
+      if (/^-?\d+(?:\.\d+)?$/.test(cleaned)) {
+        var n = Number(cleaned);
+        if (!isNaN(n) && isFinite(n)) nums.push(n);
+      }
     }
     if (nonEmptyCount === 0) return 0;
     if (nums.length > 0) {
       var pos = nums.filter(function(x) { return x > 0; });
-      if (pos.length === 0) return 0;
-      if (pos.length === 1) return Math.round(pos[0]);
+      if (pos.length === 0) return truthyCount;
+      if (pos.length === 1 && truthyCount === 0) return Math.round(pos[0]);
       var allSame = pos.every(function(x) { return x === pos[0]; });
-      if (allSame && pos[0] > 1) return Math.round(pos[0]);
+      if (allSame && pos[0] > 1 && truthyCount === 0) return Math.round(pos[0]);
       var allBinary = nums.every(function(x) { return x === 0 || x === 1; });
-      if (allBinary) return pos.length;
-      return Math.round(pos.reduce(function(a, b) { return a + b; }, 0));
+      if (allBinary) return pos.length + truthyCount;
+      return Math.round(pos.reduce(function(sum, v) { return sum + v; }, 0)) + truthyCount;
     }
     return truthyCount;
   }
@@ -5830,7 +5897,7 @@
     let topChartsHtml = '';
     if (mod === 'BRANKAS') {
       topChartsHtml =
-        '<section id="mini-kpi" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4"></section>' +
+        '<section id="mini-kpi" class="kpi-group-card grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4"></section>' +
         '<section class="grid grid-cols-1 lg:grid-cols-2 gap-6">' +
         '<div class="glass-card glass-card-hover rounded-xl p-5"><div class="text-sm font-bold t-text mb-3 font-display">Trend Selisih Brankas (B - A) per AM</div><div id="wrap-mod-brg-am" class="h-64"><canvas id="chart-mod-brg-am"></canvas></div></div>' +
         '<div class="glass-card glass-card-hover rounded-xl p-5"><div class="text-sm font-bold t-text mb-3 font-display">Minus Selisih (B - A) per AS</div><div id="wrap-mod-brg-as" class="h-64"><canvas id="chart-mod-brg-as"></canvas></div></div>' +
@@ -5841,7 +5908,7 @@
     } else if (mod === 'DVR') {
       topChartsHtml =
         '<section class="space-y-5">' +
-        '<div id="mini-kpi" class="grid grid-cols-2 lg:grid-cols-4 gap-4"></div>' +
+        '<div id="mini-kpi" class="kpi-group-card grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>' +
         '<div class="glass-card glass-card-hover rounded-xl p-5"><div id="mini-chart-title" class="text-sm font-bold t-text mb-3 font-display"></div><div class="h-56"><canvas id="chart-mod"></canvas></div></div>' +
         '</section>' +
         '<section class="grid grid-cols-1 lg:grid-cols-2 gap-6">' +
@@ -5853,7 +5920,7 @@
     } else {
       topChartsHtml =
         '<section class="grid grid-cols-1 lg:grid-cols-12 gap-5">' +
-        '<div id="mini-kpi" class="lg:col-span-5 grid grid-cols-2 gap-4"></div>' +
+        '<div id="mini-kpi" class="lg:col-span-5 kpi-group-card grid grid-cols-1 sm:grid-cols-2 gap-4"></div>' +
         '<div class="lg:col-span-7 glass-card glass-card-hover rounded-xl p-5"><div id="mini-chart-title" class="text-sm font-bold t-text mb-3 font-display"></div><div class="h-52"><canvas id="chart-mod"></canvas></div></div>' +
         '</section>';
       if (mod === 'NBR') {
@@ -5896,31 +5963,37 @@
     const fmtSigned = function(v) { return Math.abs(v) >= 1000000 ? (v / 1000000).toFixed(1).replace(/\.0$/, '') + ' jt' : new Intl.NumberFormat('id-ID').format(v); };
 
     if (mod === 'DVR') {
+      const totalMaster = (state.daftarToko || []).length;
+      const dvrUnique = countUniqueStoresGas(rows);
       const baik = rows.filter(r => String(r['KONDISI DVR'] || '').toUpperCase() === 'BAIK').length;
       const rusak = rows.length - baik;
+      const dvrTot = baik + rusak;
       const on = rows.filter(r => String(r['CCTV ONLINE / TIDAK'] || '').toUpperCase() === 'ONLINE').length;
       const off = rows.length - on;
+      const cctvTot = on + off;
+      const camDead = rows.reduce((s, r) => s + num(r['TOTAL KAMERA MATI']), 0);
+      const camTotal = rows.reduce((s, r) => s + num(r['TOTAL KAMERA DI TOKO']), 0);
       const dvrSplitCard =
         '<div class="glass-card glass-card-hover rounded-xl p-4 flex flex-col justify-between">' +
         '<div class="text-xs t-muted">DVR Baik / Rusak</div>' +
-        '<div class="mt-2 flex items-baseline gap-1.5 font-mono-tabular">' +
-        '<button type="button" onclick="openDvrConditionModal(\'baik\')" title="Klik lihat toko DVR Baik" class="text-lg font-bold t-success px-1.5 py-0.5 -ml-1.5 rounded-md t-badge-soft cursor-pointer hover:underline">' + baik + '</button>' +
+        '<div class="mt-2 flex items-center gap-1.5 flex-wrap font-mono-tabular">' +
+        '<button type="button" onclick="openDvrConditionModal(\'baik\')" title="Klik lihat toko DVR Baik" class="inline-flex items-baseline gap-1 text-lg font-bold t-success px-1.5 py-0.5 -ml-1.5 rounded-md t-badge-soft cursor-pointer hover:underline"><span>' + baik + '</span><span class="text-[11px] font-semibold opacity-85">(' + pct(baik, dvrTot) + ')</span></button>' +
         '<span class="text-base font-semibold t-muted">/</span>' +
-        '<button type="button" onclick="openDvrConditionModal(\'rusak\')" title="Klik lihat toko DVR Rusak" class="text-lg font-bold t-danger px-1.5 py-0.5 rounded-md t-badge-danger cursor-pointer hover:underline">' + rusak + '</button>' +
+        '<button type="button" onclick="openDvrConditionModal(\'rusak\')" title="Klik lihat toko DVR Rusak" class="inline-flex items-baseline gap-1 text-lg font-bold t-danger px-1.5 py-0.5 rounded-md t-badge-danger cursor-pointer hover:underline"><span>' + rusak + '</span><span class="text-[11px] font-semibold opacity-85">(' + pct(rusak, dvrTot) + ')</span></button>' +
         '</div></div>';
       const cctvSplitCard =
         '<div class="glass-card glass-card-hover rounded-xl p-4 flex flex-col justify-between">' +
         '<div class="text-xs t-muted">CCTV Online / Offline</div>' +
-        '<div class="mt-2 flex items-baseline gap-1.5 font-mono-tabular">' +
-        '<button type="button" onclick="openDvrCctvModal(\'online\')" title="Klik lihat toko CCTV Online" class="text-lg font-bold t-accent px-1.5 py-0.5 -ml-1.5 rounded-md t-badge-soft cursor-pointer hover:underline">' + on + '</button>' +
+        '<div class="mt-2 flex items-center gap-1.5 flex-wrap font-mono-tabular">' +
+        '<button type="button" onclick="openDvrCctvModal(\'online\')" title="Klik lihat toko CCTV Online" class="inline-flex items-baseline gap-1 text-lg font-bold t-accent px-1.5 py-0.5 -ml-1.5 rounded-md t-badge-soft cursor-pointer hover:underline"><span>' + on + '</span><span class="text-[11px] font-semibold opacity-85">(' + pct(on, cctvTot) + ')</span></button>' +
         '<span class="text-base font-semibold t-muted">/</span>' +
-        '<button type="button" onclick="openDvrCctvModal(\'offline\')" title="Klik lihat toko CCTV Offline" class="text-lg font-bold t-warning px-1.5 py-0.5 rounded-md t-badge-danger cursor-pointer hover:underline">' + off + '</button>' +
+        '<button type="button" onclick="openDvrCctvModal(\'offline\')" title="Klik lihat toko CCTV Offline" class="inline-flex items-baseline gap-1 text-lg font-bold t-warning px-1.5 py-0.5 rounded-md t-badge-danger cursor-pointer hover:underline"><span>' + off + '</span><span class="text-[11px] font-semibold opacity-85">(' + pct(off, cctvTot) + ')</span></button>' +
         '</div></div>';
       kpiEl.innerHTML =
-        clickableCard('Total Kunjungan DVR', rows.length, 'handleModuleKpiClick(\'dvr-all\')') +
+        clickableCard('Total Kunjungan DVR', rows.length, 'handleModuleKpiClick(\'dvr-all\')', '', pct(dvrUnique, totalMaster)) +
         dvrSplitCard +
         cctvSplitCard +
-        clickableCard('Total Kamera Mati', rows.reduce((s, r) => s + num(r['TOTAL KAMERA MATI']), 0), 'handleModuleKpiClick(\'dvr-dead-cam\')');
+        clickableCard('Total Kamera Mati', camDead, 'handleModuleKpiClick(\'dvr-dead-cam\')', '', pct(camDead, camTotal), 'dari ' + camTotal + ' kamera');
 
       titleEl.textContent = 'Kategori DVR Baik vs Rusak & CCTV Online vs Offline';
       const bars = [['DVR Baik', baik], ['DVR Rusak', rusak], ['CCTV Online', on], ['CCTV Offline', off]].sort((a,b) => b[1] - a[1]);
@@ -6112,8 +6185,10 @@
         '<div class="mt-2 text-lg font-bold t-danger font-mono-tabular">' + esc(rp(sumBA)) + '</div>' +
         '<div class="mt-1 text-[11px] font-medium t-accent">Lihat ' + minusCount + ' toko minus</div></button>';
 
+      const totalMasterBrk = (state.daftarToko || []).length;
+      const brkUnique = countUniqueStoresGas(rows);
       kpiEl.innerHTML =
-        clickableCard('Total SO Brankas', rows.length, 'handleModuleKpiClick(\'brankas-all\')') +
+        clickableCard('Total SO Brankas', rows.length, 'handleModuleKpiClick(\'brankas-all\')', '', pct(brkUnique, totalMasterBrk)) +
         clickableCard('Total Uang Catatan (A)', rp(sumA), 'handleModuleKpiClick(\'brankas-catatan\')') +
         clickableCard('Total FISIK UANG (B)', rp(sumB), 'handleModuleKpiClick(\'brankas-fisik\')') +
         selisihCardHtml +
@@ -6292,8 +6367,10 @@
       const t = rows.reduce((s, r) => s + num(r['GIGIT TIKUS']), 0);
       const p = rows.reduce((s, r) => s + num(r['PRODSUS']), 0);
       const totNbrAll = rows.reduce((s, r) => s + calcNbr(r), 0);
+      const totalMasterNbr = (state.daftarToko || []).length;
+      const nbrUnique = countUniqueStoresGas(rows);
       kpiEl.innerHTML =
-        clickableCard('Laporan NBR', rows.length, 'handleModuleKpiClick(\'nbr-all\')') +
+        clickableCard('Total Laporan NBR', rows.length, 'handleModuleKpiClick(\'nbr-all\')', '', pct(nbrUnique, totalMasterNbr)) +
         clickableCard('Total Nominal', rp(totNbrAll), 'handleModuleKpiClick(\'nbr-nominal\')') +
         clickableCard('Expired', rp(e), 'handleModuleKpiClick(\'nbr-expired\')') +
         clickableCard('Gigit Tikus', rp(t), 'handleModuleKpiClick(\'nbr-tikus\')');
@@ -6405,8 +6482,10 @@
       rows.forEach(r => { const a = r['AM'] || 'LAINNYA'; byAm[a] = (byAm[a] || 0) + 1; });
       const sortedAm = Object.keys(byAm).map(a => [a, byAm[a]]).sort((a,b) => b[1] - a[1]);
       const vals = sortedAm.map(s => s[1]);
+      const totalMasterAkt = (state.daftarToko || []).length;
+      const aktUnique = countUniqueStoresGas(rows);
       kpiEl.innerHTML =
-        clickableCard('Total SO Aktiva', rows.length, 'handleModuleKpiClick(\'aktiva-all\')') +
+        clickableCard('Total SO Aktiva', rows.length, 'handleModuleKpiClick(\'aktiva-all\')', '', pct(aktUnique, totalMasterAkt)) +
         clickableCard('Toko Unik', new Set(rows.map(r => r['KODE TOKO'])).size, 'handleModuleKpiClick(\'aktiva-stores\')') +
         clickableCard('PIC IC', new Set(rows.map(r => r['PIC IC'])).size, 'handleModuleKpiClick(\'aktiva-pic\')') +
         clickableCard('AM Tercakup', sortedAm.length, 'handleModuleKpiClick(\'aktiva-am\')');
@@ -6429,10 +6508,15 @@
     return '<div class="glass-card glass-card-hover rounded-xl p-4"><div class="text-xs t-muted">' + label + '</div><div class="mt-2 text-lg font-bold t-text font-mono-tabular">' + esc(val) + '</div></div>';
   }
 
-  function clickableCard(label, val, onclickJs, valClass) {
+  function clickableCard(label, val, onclickJs, valClass, pctBadge, subtext) {
     return '<button type="button" onclick="' + onclickJs + '" class="glass-card glass-card-hover rounded-xl p-4 text-left cursor-pointer group flex flex-col justify-between">' +
       '<div class="flex items-center justify-between gap-1.5 w-full"><span class="text-xs t-muted">' + label + '</span><i data-lucide="external-link" class="w-3.5 h-3.5 t-accent opacity-0 group-hover:opacity-80 transition-opacity shrink-0"></i></div>' +
-      '<div class="mt-2 text-lg font-bold ' + (valClass || 't-text') + ' font-mono-tabular">' + esc(val) + '</div></button>';
+      '<div class="mt-2 flex items-baseline gap-2 flex-wrap font-mono-tabular">' +
+      '<span class="text-lg font-bold ' + (valClass || 't-text') + '">' + esc(val) + '</span>' +
+      (pctBadge ? '<span class="px-1.5 py-0.5 rounded-md t-badge-soft text-[11px] font-bold shrink-0">' + esc(pctBadge) + '</span>' : '') +
+      '</div>' +
+      (subtext ? '<div class="mt-1 text-[11px] t-muted font-mono-tabular">' + esc(subtext) + '</div>' : '') +
+      '</button>';
   }
 
   function editRow(mod, idx) {
@@ -6562,9 +6646,11 @@
     const totalButir = rows.reduce((s, r) => s + parsePenyimpangan(r['DATA PENYIMPANGAN (JSON)']).length, 0);
     const uniqueToko = new Set(rows.map(r => r['KODE TOKO'] || r['ID'])).size;
 
+    const lhpTarget = getLhpTotalStoresGas(state.daftarToko);
+    const lhpUnique = new Set(rows.map(r => String(r['KODE TOKO'] || r['ID'] || '').trim().toUpperCase()).filter(Boolean)).size;
     shell.innerHTML =
-      '<section class="grid grid-cols-2 lg:grid-cols-4 gap-4">' +
-      clickableCard('Total LHP', rows.length, 'openLhpKpiModal(\'all\')') +
+      '<section class="kpi-group-card grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">' +
+      clickableCard('Total LHP', rows.length, 'openLhpKpiModal(\'all\')', '', pct(lhpUnique, lhpTarget)) +
       clickableCard('Total Pengungkapan', rp(totalNominal), 'openLhpKpiModal(\'nominal\')', 't-accent') +
       clickableCard('Butir Penyimpangan', totalButir, 'openLhpKpiModal(\'butir\')') +
       clickableCard('Toko Terlibat', uniqueToko + ' Toko', 'openLhpKpiModal(\'stores\')') +
