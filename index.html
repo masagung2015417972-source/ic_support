@@ -1311,6 +1311,28 @@
     </div>
   </div>
 
+  <!-- MODAL KIRIM LAPORAN -->
+  <div id="send-report-modal" onclick="if(event.target===this)closeSendReportModal();" role="dialog" aria-modal="true" aria-label="Kirim Laporan"
+    class="hidden fixed inset-y-0 left-0 right-0 lg:left-64 z-[60] items-center justify-center p-3 sm:p-4 lg:p-6 bg-slate-950/60 backdrop-blur-[2px]">
+    <div class="w-full max-w-2xl max-h-[85vh] glass-modal-panel rounded-2xl border t-border overflow-hidden shadow-2xl flex flex-col">
+      <div class="px-4 py-3 border-b t-border flex items-center justify-between gap-3 shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button id="send-report-back-btn" type="button" onclick="selectSendReportModGas(null)" aria-label="Kembali ke pilihan laporan" class="hidden p-1.5 rounded-lg t-ghost-btn shrink-0">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          </button>
+          <div class="min-w-0">
+            <h2 id="send-report-title" class="text-base font-bold font-display t-text truncate">Kirim Laporan</h2>
+            <p id="send-report-subtitle" class="text-xs t-muted mt-0.5">Pilih modul untuk mengirim atau menyalin laporan yang sudah diinput</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeSendReportModal()" aria-label="Tutup modal Kirim Laporan" class="p-1.5 rounded-lg t-muted hover:t-text shrink-0">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="send-report-body" class="flex-1 overflow-hidden flex flex-col min-h-0"></div>
+    </div>
+  </div>
+
   <!-- MODAL BERI MASUKAN (USER) -->
   <div id="saya-feedback-modal" onclick="if(event.target===this)closeFeedbackModal();" role="dialog" aria-modal="true" aria-label="Beri Masukan untuk Owner"
     class="hidden fixed inset-0 z-50 items-center justify-center p-4 bg-slate-950/55 backdrop-blur-[2px]">
@@ -5195,6 +5217,167 @@
     document.body.removeChild(a);
   }
 
+  var SEND_REPORT_DEFS_GAS = [
+    { id: 'BRANKAS', label: 'Brankas', dateField: 'TGL KUNJUNGAN', icon: 'vault' },
+    { id: 'DVR', label: 'DVR', dateField: 'TANGGAL KUNJUNGAN', icon: 'shield-alert' },
+    { id: 'NBR', label: 'NBR', dateField: 'TGL KUNJUNGAN', icon: 'package-x' },
+    { id: 'AKTIVA', label: 'Aktiva', dateField: 'TGL SO AKTIVA', icon: 'clipboard-check' },
+    { id: 'LHP', label: 'LHP', dateField: 'TGL DIBUAT', icon: 'file-text' }
+  ];
+
+  function openSendReportModalGas() {
+    state.sendReportMod = null;
+    state.sendReportScope = 'MY';
+    state.sendReportSearch = '';
+    var modal = document.getElementById('send-report-modal');
+    if (modal) { modal.classList.remove('hidden'); modal.classList.add('flex'); }
+    renderSendReportModalGas();
+  }
+
+  function closeSendReportModal() {
+    var modal = document.getElementById('send-report-modal');
+    if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
+  }
+
+  function selectSendReportModGas(mod) {
+    state.sendReportMod = mod || null;
+    state.sendReportSearch = '';
+    if (mod) {
+      var byMod = getUserFilteredByModGas();
+      var myCnt = (byMod[mod] || []).length;
+      state.sendReportScope = myCnt > 0 ? 'MY' : 'ALL';
+    }
+    renderSendReportModalGas();
+  }
+
+  function setSendReportScopeGas(scope) {
+    state.sendReportScope = scope === 'ALL' ? 'ALL' : 'MY';
+    renderSendReportModalGas();
+  }
+
+  function updateSendReportSearchGas(val) {
+    state.sendReportSearch = String(val || '');
+    renderSendReportListOnlyGas();
+  }
+
+  function triggerSendReportItemGas(idx) {
+    var rows = window._sendReportRows || [];
+    var mod = state.sendReportMod;
+    var rec = rows[idx];
+    if (!mod || !rec) return;
+    closeSendReportModal();
+    openReportModal(mod, rec, false);
+  }
+
+  function triggerSendReportLhpDownloadGas(kind, idx) {
+    var rows = window._sendReportRows || [];
+    if (!rows[idx]) return;
+    var prev = state._lastFilteredRows;
+    state._lastFilteredRows = rows;
+    try {
+      if (kind === 'csv') downloadLhpCsvByIdx(idx);
+      else downloadLhpWordByIdx(idx);
+    } finally {
+      state._lastFilteredRows = prev;
+    }
+  }
+
+  function renderSendReportModalGas() {
+    var backBtn = document.getElementById('send-report-back-btn');
+    var titleEl = document.getElementById('send-report-title');
+    var subEl = document.getElementById('send-report-subtitle');
+    var bodyEl = document.getElementById('send-report-body');
+    if (!bodyEl) return;
+
+    var mod = state.sendReportMod;
+    var byMod = getUserFilteredByModGas();
+    if (!mod) {
+      if (backBtn) backBtn.classList.add('hidden');
+      if (titleEl) titleEl.textContent = 'Kirim Laporan';
+      if (subEl) subEl.textContent = 'Pilih modul untuk mengirim atau menyalin laporan yang sudah diinput';
+      bodyEl.innerHTML =
+        '<div class="p-5 overflow-y-auto grid grid-cols-2 sm:grid-cols-3 gap-3">' +
+        SEND_REPORT_DEFS_GAS.map(function(item) {
+          var myCnt = (byMod[item.id] || []).length;
+          var allCnt = (getAllRowsByModGas(item.id) || []).length;
+          return '<button type="button" onclick="selectSendReportModGas(\'' + item.id + '\')" class="rounded-xl border t-border t-surface-sub p-4 text-left hover:opacity-90 transition-all flex items-center gap-3">' +
+            '<div class="w-9 h-9 rounded-lg t-badge-soft flex items-center justify-center shrink-0"><i data-lucide="' + item.icon + '" class="w-4 h-4 t-accent"></i></div>' +
+            '<div class="min-w-0"><div class="text-sm font-bold t-text truncate">' + esc(item.label) + '</div>' +
+            '<div class="text-[11px] t-muted font-mono-tabular truncate">' + myCnt + ' saya · ' + allCnt + ' total</div></div></button>';
+        }).join('') +
+        '</div>';
+      safeCreateIcons();
+      return;
+    }
+
+    var def = SEND_REPORT_DEFS_GAS.find(function(d) { return d.id === mod; });
+    var myCnt = (byMod[mod] || []).length;
+    var allCnt = (getAllRowsByModGas(mod) || []).length;
+    if (backBtn) backBtn.classList.remove('hidden');
+    if (titleEl) titleEl.textContent = 'Kirim Laporan · ' + (def ? def.label : mod);
+
+    bodyEl.innerHTML =
+      '<div class="px-4 py-3 border-b t-border space-y-2.5 shrink-0">' +
+      '<div class="relative flex items-center"><i data-lucide="search" class="w-3.5 h-3.5 t-muted absolute left-3 pointer-events-none"></i>' +
+      '<input id="send-report-search-input" type="text" value="' + esc(state.sendReportSearch || '') + '" oninput="updateSendReportSearchGas(this.value)" placeholder="Cari kode toko, nama toko, ID, atau PIC..." class="w-full pl-8 pr-3 py-2 text-xs glass-input rounded-xl" /></div>' +
+      '<div class="flex items-center gap-2">' +
+      '<button type="button" onclick="setSendReportScopeGas(\'MY\')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ' + (state.sendReportScope === 'MY' ? 't-btn-primary' : 't-ghost-btn') + '">Saya (' + myCnt + ')</button>' +
+      '<button type="button" onclick="setSendReportScopeGas(\'ALL\')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ' + (state.sendReportScope === 'ALL' ? 't-btn-primary' : 't-ghost-btn') + '">Semua (' + allCnt + ')</button>' +
+      '</div></div>' +
+      '<div id="send-report-list-wrap" class="p-4 overflow-y-auto flex-1 space-y-2.5"></div>';
+
+    renderSendReportListOnlyGas();
+    safeCreateIcons();
+  }
+
+  function renderSendReportListOnlyGas() {
+    var mod = state.sendReportMod;
+    var wrapEl = document.getElementById('send-report-list-wrap');
+    var subEl = document.getElementById('send-report-subtitle');
+    if (!mod || !wrapEl) return;
+
+    var def = SEND_REPORT_DEFS_GAS.find(function(d) { return d.id === mod; }) || { id: mod, label: mod, dateField: 'TGL KUNJUNGAN' };
+    var byMod = getUserFilteredByModGas();
+    var baseRows = state.sendReportScope === 'MY' ? (byMod[mod] || []) : (getAllRowsByModGas(mod) || []);
+    var q = String(state.sendReportSearch || '').trim().toUpperCase();
+    var filtered = q ? baseRows.filter(function(rec) {
+      return [rec['KODE TOKO'], rec['NAMA TOKO'], rec['ID'], rec['NOMOR'], rec['PIC'], rec['PIC SO KAS'], rec['PIC IC'], rec['PETUGAS'], rec['NAMA PELAKU']].some(function(v) {
+        return String(v || '').toUpperCase().indexOf(q) > -1;
+      });
+    }) : baseRows;
+
+    window._sendReportRows = filtered;
+    if (subEl) subEl.textContent = filtered.length + ' laporan siap dikirim / disalin';
+
+    if (!filtered.length) {
+      wrapEl.innerHTML = '<div class="text-center py-10 text-xs t-muted">Belum ada laporan ' + esc(def.label) + ' yang cocok.</div>';
+      return;
+    }
+
+    wrapEl.innerHTML = filtered.map(function(rec, idx) {
+      var recId = String(rec['ID'] || rec['NOMOR'] || idx);
+      var tgl = String(rec[def.dateField] || '-');
+      var picLabel = getSayaRecordPicGas(rec) || '-';
+      var editedBy = String(rec['DIEDIT OLEH'] || '').trim();
+      var editedByHtml = editedBy ? '<div class="text-[10px] italic t-muted mt-0.5">di edit oleh ' + esc(editedBy.toLowerCase()) + '</div>' : '';
+      var actionHtml = mod === 'LHP'
+        ? '<div class="flex items-center gap-1.5 shrink-0">' +
+          '<button type="button" onclick="triggerSendReportLhpDownloadGas(\'csv\', ' + idx + ')" class="px-3 py-1.5 rounded-lg text-xs font-semibold t-btn-primary">CSV</button>' +
+          '<button type="button" onclick="triggerSendReportLhpDownloadGas(\'word\', ' + idx + ')" class="px-3 py-1.5 rounded-lg text-xs font-semibold t-ghost-btn t-accent">Word (.doc)</button>' +
+          '</div>'
+        : '<button type="button" onclick="triggerSendReportItemGas(' + idx + ')" class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold t-btn-primary shrink-0"><i data-lucide="send" class="w-3.5 h-3.5"></i><span>Kirim / Salin</span></button>';
+      return '<div class="rounded-xl t-surface-sub p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">' +
+        '<div class="min-w-0">' +
+        '<div class="flex items-center gap-2 flex-wrap"><span class="px-1.5 py-0.5 rounded-md t-badge-soft text-[10px] font-bold">' + esc(def.label) + '</span>' +
+        '<span class="text-xs font-bold font-mono-tabular t-text">' + esc(rec['KODE TOKO'] || '-') + '</span>' +
+        '<span class="text-xs t-muted font-mono-tabular">' + esc(tgl) + '</span></div>' +
+        '<div class="text-sm font-semibold t-text truncate mt-1">' + esc(rec['NAMA TOKO'] || '-') + '</div>' +
+        '<div class="text-[11px] t-muted font-mono-tabular truncate">' + (mod === 'LHP' ? 'No: ' + esc(rec['NOMOR'] || '-') + ' · ' : '') + 'ID: ' + esc(recId) + ' · PIC: ' + esc(picLabel) + '</div>' +
+        editedByHtml + '</div>' + actionHtml + '</div>';
+    }).join('');
+    safeCreateIcons();
+  }
+
   function openFeedbackModalGas() {
     state.feedbackMessages = loadFeedbackMessagesGas();
     var modal = document.getElementById('saya-feedback-modal');
@@ -5481,9 +5664,11 @@
       (canAccessDvrPasswordGas()
         ? '<button type="button" onclick="openDvrPasswordModalGas()" class="w-full px-4 sm:px-5 py-4 flex items-center justify-between gap-3 text-left t-table-row transition-colors">' +
           '<span class="flex items-center gap-3 min-w-0"><i data-lucide="key-round" class="w-5 h-5 t-accent shrink-0 stroke-[1.75]"></i>' +
-          '<span class="block text-sm font-semibold t-text">Password DVR</span></span>' +
-          '<span class="px-2 py-0.5 text-[10px] font-bold rounded-full t-owner-badge shrink-0">AKSES</span></button>'
+          '<span class="block text-sm font-semibold t-text">Password DVR</span></span></button>'
         : '') +
+      '<button type="button" onclick="openSendReportModalGas()" class="w-full px-4 sm:px-5 py-4 flex items-center justify-between gap-3 text-left t-table-row transition-colors">' +
+      '<span class="flex items-center gap-3 min-w-0"><i data-lucide="send" class="w-5 h-5 t-accent shrink-0 stroke-[1.75]"></i>' +
+      '<span class="block text-sm font-semibold t-text">Kirim Laporan</span></span></button>' +
       '<button type="button" onclick="openFeedbackModalGas()" class="w-full px-4 sm:px-5 py-4 flex items-center justify-between gap-3 text-left t-table-row transition-colors">' +
       '<span class="flex items-center gap-3 min-w-0"><i data-lucide="message-square-plus" class="w-5 h-5 t-accent shrink-0 stroke-[1.75]"></i>' +
       '<span class="block text-sm font-semibold t-text">Beri Masukan</span></span>' +
