@@ -1242,14 +1242,22 @@
           <h2 id="saya-detail-title" class="text-base font-bold font-display t-text truncate">Detail Pencapaian</h2>
           <p id="saya-detail-subtitle" class="text-xs t-muted mt-0.5 font-mono-tabular">-</p>
         </div>
-        <button type="button" onclick="closeSayaDetailModal()" aria-label="Tutup detail" class="p-1.5 rounded-lg t-muted hover:t-text shrink-0">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="saya-detail-csv-btn" type="button" onclick="downloadSayaDetailCsv()" title="Download CSV"
+            class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold t-ghost-btn t-accent disabled:opacity-40 disabled:cursor-not-allowed">
+            <i data-lucide="download" class="w-3.5 h-3.5 shrink-0"></i>
+            <span class="hidden sm:inline">Download CSV</span>
+            <span class="sm:hidden">CSV</span>
+          </button>
+          <button type="button" onclick="closeSayaDetailModal()" aria-label="Tutup detail" class="p-1.5 rounded-lg t-muted hover:t-text shrink-0">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
       </div>
       <div class="px-5 py-3 border-b t-border shrink-0">
         <div class="relative flex items-center">
           <i data-lucide="search" class="w-4 h-4 t-muted absolute left-3 pointer-events-none"></i>
-          <input id="saya-detail-search" type="text" oninput="renderSayaDetailList()" placeholder="Cari kode toko, nama toko, atau ID..."
+          <input id="saya-detail-search" type="text" oninput="renderSayaDetailList()" placeholder="Cari kode toko, nama toko, PIC, atau ID..."
             class="w-full pl-9 pr-3 py-2 text-xs glass-input rounded-xl" />
         </div>
       </div>
@@ -1956,6 +1964,7 @@
     daftarToko: [],
     strukturPersonil: [],
     memoFraud: [],
+    passDvr: [],
     dvr: [],
     brankas: [],
     nbr: [],
@@ -3967,6 +3976,7 @@
         daftarToko: (payload && payload.daftarToko) || state.daftarToko || [],
         strukturPersonil: (payload && (payload.strukturPersonil || payload.daftarPersonil)) || state.strukturPersonil || [],
         memoFraud: (payload && payload.memoFraud) || state.memoFraud || [],
+        passDvr: (payload && payload.passDvr) || state.passDvr || [],
         dvr: (payload && payload.dvr) || state.dvr || [],
         brankas: (payload && (payload.brankas || payload.brangkas)) || state.brankas || [],
         nbr: (payload && payload.nbr) || state.nbr || [],
@@ -3985,6 +3995,7 @@
     state.daftarToko = (res && res.daftarToko) || [];
     state.strukturPersonil = (res && (res.strukturPersonil || res.daftarPersonil)) || [];
     state.memoFraud = (res && res.memoFraud) || [];
+    state.passDvr = (res && res.passDvr) || [];
     state.dvr = (res && res.dvr) || [];
     state.brankas = (res && (res.brankas || res.brangkas)) || [];
     state.nbr = (res && res.nbr) || [];
@@ -4091,14 +4102,16 @@
           state.daftarToko = res.daftarToko || [];
           state.strukturPersonil = res.strukturPersonil || [];
           state.memoFraud = res.memoFraud || [];
+          state.passDvr = res.passDvr || [];
           writeBrowserCache({
             isOwner: state.isOwner,
             daftarToko: state.daftarToko,
             strukturPersonil: state.strukturPersonil,
-            memoFraud: state.memoFraud
+            memoFraud: state.memoFraud,
+            passDvr: state.passDvr
           });
           if (isSafeToFullRender()) render();
-          showToast('Cache master diperbarui (' + state.daftarToko.length + ' toko, ' + state.strukturPersonil.length + ' personil, ' + state.memoFraud.length + ' memo fraud).', false);
+          showToast('Cache master diperbarui (' + state.daftarToko.length + ' toko, ' + state.strukturPersonil.length + ' personil, ' + state.memoFraud.length + ' memo fraud, ' + state.passDvr.length + ' pass DVR).', false);
         }
       })
       .catch(function(err) {
@@ -4432,10 +4445,24 @@
     return ['PIC'];
   }
 
-  function canUserEditRecordGas(mod, row) {
+  const EDIT_ALL_ALLOWED_NIPS_GAS = {
+    '2012088673': true, // ANGGI NAMORA NASUTION (ANGGI)
+    '2012023519': true, // ZUPRIZAL HARAHAP (RIZAL)
+    '2010027579': true, // MUHAMMAD AFANDI (AFANDI)
+    '2012023489': true, // USMAN PRAMONO (USMAN)
+    '2001006399': true  // ISHARDI (ISHARDI)
+  };
+
+  function canUserEditAllRecordsGas() {
     if (!state.session) return false;
     var userNip = String(state.session.nip || '').trim();
     if (state.isOwner && userNip === OWNER_NIP) return true;
+    return Boolean(EDIT_ALL_ALLOWED_NIPS_GAS[userNip]);
+  }
+
+  function canUserEditRecordGas(mod, row) {
+    if (!state.session) return false;
+    if (canUserEditAllRecordsGas()) return true;
     if (!row) return false;
     var tokens = [state.session.pic, state.session.nama, state.session.nip]
       .map(function(v) { return String(v || '').trim().toUpperCase(); })
@@ -4550,56 +4577,70 @@
     if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
   }
 
+  function getSayaRecordPicGas(record) {
+    if (!record) return '';
+    return String(record['PIC'] || record['PIC SO KAS'] || record['PIC IC'] || record['PETUGAS'] || record['NAMA PELAKU'] || '').trim();
+  }
+
   function renderSayaDetailList() {
     var key = state.sayaDetailKey;
     if (!key) return;
     var byMod = getUserFilteredByModGas();
     var metaList = getSayaModuleMetaGas();
-    var allEntries = [];
+    var myEntries = [];
+    var allPicEntries = [];
     metaList.forEach(function(m) {
       (byMod[m.id] || []).forEach(function(r) {
-        allEntries.push({ mod: m.id, modLabel: m.label, dateField: m.dateField, record: r });
+        myEntries.push({ mod: m.id, modLabel: m.label, dateField: m.dateField, record: r });
+      });
+      (getAllRowsByModGas(m.id) || []).forEach(function(r) {
+        allPicEntries.push({ mod: m.id, modLabel: m.label, dateField: m.dateField, record: r });
       });
     });
-    var totalMaster = (state.daftarToko || []).length;
-    var allRows = allEntries.map(function(e) { return e.record; });
     var inp = document.getElementById('saya-detail-search');
     var q = inp ? String(inp.value || '').trim().toUpperCase() : '';
     var titleEl = document.getElementById('saya-detail-title');
     var subEl = document.getElementById('saya-detail-subtitle');
+    var csvBtn = document.getElementById('saya-detail-csv-btn');
     var listEl = document.getElementById('saya-detail-list');
     if (!listEl) return;
 
     if (key === 'ALL_STORES') {
-      var totalUnique = countUniqueStoresGas(allRows);
-      var allPicRowsModal = [].concat(state.dvr || [], state.brankas || [], state.nbr || [], state.aktiva || [], state.lhp || []);
-      var allPicUniqueModal = countUniqueStoresGas(allPicRowsModal);
+      var myUnique = countUniqueStoresGas(myEntries.map(function(e) { return e.record; }));
+      var allPicUniqueModal = countUniqueStoresGas(allPicEntries.map(function(e) { return e.record; }));
       if (titleEl) titleEl.textContent = 'Detail Toko Dikunjungi';
-      if (subEl) subEl.textContent = 'Saya : ' + totalUnique + ' / ' + allPicUniqueModal + ' toko dikunjungi (' + pct(totalUnique, allPicUniqueModal) + ')';
+      if (subEl) subEl.textContent = 'Total ' + allPicUniqueModal + ' toko · Saya : ' + myUnique + ' toko (' + pct(myUnique, allPicUniqueModal) + ')';
       var storeMap = {};
-      allEntries.forEach(function(e) {
+      allPicEntries.forEach(function(e) {
         var kd = String(e.record['KODE TOKO'] || '').trim().toUpperCase();
         if (!kd) return;
+        var pic = getSayaRecordPicGas(e.record);
         if (!storeMap[kd]) {
           var master = (state.daftarToko || []).find(function(s) { return String(s['KODE TOKO'] || '').trim().toUpperCase() === kd; });
-          storeMap[kd] = { kode: kd, nama: String(e.record['NAMA TOKO'] || (master && master['NAMA TOKO']) || '-'), wilayah: String((master && (master['WILAYAH'] || master['AM'])) || e.record['AM'] || ''), mods: {}, count: 0 };
+          storeMap[kd] = { kode: kd, nama: String(e.record['NAMA TOKO'] || (master && master['NAMA TOKO']) || '-'), wilayah: String((master && (master['WILAYAH'] || master['AM'])) || e.record['AM'] || ''), mods: {}, pics: {}, count: 0 };
         }
         storeMap[kd].mods[e.modLabel] = true;
+        if (pic) storeMap[kd].pics[pic] = true;
         storeMap[kd].count += 1;
       });
       var storesArr = Object.keys(storeMap).sort().map(function(k) { return storeMap[k]; }).filter(function(s) {
-        return !q || s.kode.indexOf(q) > -1 || s.nama.toUpperCase().indexOf(q) > -1 || s.wilayah.toUpperCase().indexOf(q) > -1;
+        var picText = Object.keys(s.pics).join(' ').toUpperCase();
+        return !q || s.kode.indexOf(q) > -1 || s.nama.toUpperCase().indexOf(q) > -1 || s.wilayah.toUpperCase().indexOf(q) > -1 || picText.indexOf(q) > -1;
       });
+      window._sayaDetailStores = storesArr;
+      if (csvBtn) csvBtn.disabled = storesArr.length === 0;
       if (storesArr.length === 0) {
         listEl.innerHTML = '<div class="text-center py-10 text-xs t-muted">Belum ada toko yang dikunjungi.</div>';
         return;
       }
       listEl.innerHTML = storesArr.map(function(st) {
         var chips = Object.keys(st.mods).map(function(ml) { return '<span class="px-1.5 py-0.5 rounded-md t-badge-soft text-[10px] font-semibold">' + esc(ml) + '</span>'; }).join('');
+        var picList = Object.keys(st.pics).join(', ');
         return '<div class="rounded-xl t-surface-sub p-3.5 flex items-start justify-between gap-3">' +
           '<div class="flex items-start gap-3 min-w-0"><div class="w-9 h-9 rounded-lg t-badge-soft flex items-center justify-center shrink-0"><i data-lucide="store" class="w-4 h-4"></i></div>' +
           '<div class="min-w-0"><div class="text-sm font-bold t-text font-mono-tabular">' + esc(st.kode) + ' · <span class="font-display">' + esc(st.nama) + '</span></div>' +
           (st.wilayah ? '<div class="text-[11px] t-muted mt-0.5">' + esc(st.wilayah) + '</div>' : '') +
+          (picList ? '<div class="text-[11px] t-sub mt-0.5 truncate">PIC: ' + esc(picList) + '</div>' : '') +
           '<div class="flex flex-wrap gap-1 mt-1.5">' + chips + '</div></div></div>' +
           '<span class="text-xs font-bold font-mono-tabular t-accent shrink-0">' + st.count + ' entri</span></div>';
       }).join('');
@@ -4608,41 +4649,104 @@
     }
 
     var meta = metaList.find(function(m) { return m.id === key; });
-    var source = key === 'ALL_REPORTS' ? allEntries : allEntries.filter(function(e) { return e.mod === key; });
-    if (key === 'ALL_REPORTS') {
-      var allPicReportsModal = (state.dvr || []).length + (state.brankas || []).length + (state.nbr || []).length + (state.aktiva || []).length + (state.lhp || []).length;
-      if (titleEl) titleEl.textContent = 'Detail Total Laporan Anda';
-      if (subEl) subEl.textContent = 'Saya : ' + allEntries.length + ' / ' + allPicReportsModal + ' entri laporan (' + pct(allEntries.length, allPicReportsModal) + ')';
-    } else {
-      var modUnique = countUniqueStoresGas(source.map(function(e) { return e.record; }));
-      var allPicModUnique = countUniqueStoresGas(getAllRowsByModGas(key));
-      if (titleEl) titleEl.textContent = 'Detail ' + (meta ? meta.label : key);
-      if (subEl) subEl.textContent = 'Saya : ' + modUnique + ' / ' + allPicModUnique + ' toko (' + pct(modUnique, allPicModUnique) + ')';
-    }
+    var source = key === 'ALL_REPORTS' ? allPicEntries : allPicEntries.filter(function(e) { return e.mod === key; });
     var filtered = q ? source.filter(function(e) {
-      return [e.modLabel, e.record['KODE TOKO'], e.record['NAMA TOKO'], e.record['ID'], e.record['NOMOR']].some(function(v) {
+      return [e.modLabel, e.record['KODE TOKO'], e.record['NAMA TOKO'], e.record['ID'], e.record['NOMOR'], getSayaRecordPicGas(e.record)].some(function(v) {
         return String(v || '').toUpperCase().indexOf(q) > -1;
       });
     }) : source;
-    if (filtered.length === 0) {
-      listEl.innerHTML = '<div class="text-center py-10 text-xs t-muted">Belum ada laporan Anda pada kategori ini.</div>';
-      return;
+    if (key === 'ALL_REPORTS') {
+      if (titleEl) titleEl.textContent = 'Detail Total Laporan';
+      if (subEl) subEl.textContent = 'Total ' + allPicEntries.length + ' laporan · Saya : ' + myEntries.length + ' laporan (' + pct(myEntries.length, allPicEntries.length) + ')';
+    } else {
+      var myModUnique = countUniqueStoresGas(byMod[key] || []);
+      var allPicModUnique = countUniqueStoresGas(source.map(function(e) { return e.record; }));
+      if (titleEl) titleEl.textContent = 'Detail ' + (meta ? meta.label : key);
+      if (subEl) subEl.textContent = 'Total ' + allPicModUnique + ' toko (' + filtered.length + ' laporan) · Saya : ' + myModUnique + ' toko (' + pct(myModUnique, allPicModUnique) + ')';
     }
     window._sayaDetailEntries = filtered;
+    if (csvBtn) csvBtn.disabled = filtered.length === 0;
+    if (filtered.length === 0) {
+      listEl.innerHTML = '<div class="text-center py-10 text-xs t-muted">Belum ada laporan pada kategori ini.</div>';
+      return;
+    }
     listEl.innerHTML = filtered.map(function(e, idx) {
       var recId = String(e.record['ID'] || e.record['NOMOR'] || idx);
       var tgl = String(e.record[e.dateField] || '-');
+      var picLabel = getSayaRecordPicGas(e.record) || '-';
       var canEdit = canUserEditRecordGas(e.mod, e.record);
+      var editedBy = String(e.record['DIEDIT OLEH'] || '').trim();
+      var editedByHtml = editedBy ? '<div class="text-[10px] italic t-muted mt-0.5">di edit oleh ' + esc(editedBy.toLowerCase()) + '</div>' : '';
       return '<div class="rounded-xl t-surface-sub p-3.5 flex items-center justify-between gap-3">' +
         '<div class="min-w-0">' +
         '<div class="flex items-center gap-2 flex-wrap"><span class="px-1.5 py-0.5 rounded-md t-badge-soft text-[10px] font-bold">' + esc(e.modLabel) + '</span>' +
         '<span class="text-xs font-bold font-mono-tabular t-text">' + esc(e.record['KODE TOKO'] || '-') + '</span>' +
         '<span class="text-xs t-muted font-mono-tabular">' + esc(tgl) + '</span></div>' +
         '<div class="text-sm font-semibold t-text truncate mt-1">' + esc(e.record['NAMA TOKO'] || '-') + '</div>' +
-        '<div class="text-[11px] t-muted font-mono-tabular truncate">ID: ' + esc(recId) + '</div></div>' +
+        '<div class="text-[11px] t-muted font-mono-tabular truncate">ID: ' + esc(recId) + ' · PIC: ' + esc(picLabel) + '</div>' + editedByHtml + '</div>' +
         (canEdit ? '<button type="button" onclick="editFromSayaDetail(' + idx + ')" class="px-3 py-1.5 rounded-lg text-xs font-semibold t-btn-edit shrink-0">Edit</button>' : '') +
         '</div>';
     }).join('');
+  }
+
+  function downloadSayaDetailCsv() {
+    var key = state.sayaDetailKey;
+    if (!key) return;
+    var escCsv = function(v) {
+      var s = v === null || v === undefined ? '' : String(v);
+      return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+    };
+    var headers = [];
+    var rows = [];
+    var filename = 'IC_SUPPORT_' + key + '_' + todayIso() + '.csv';
+    if (key === 'ALL_STORES') {
+      var storesArr = window._sayaDetailStores || [];
+      if (storesArr.length === 0) return;
+      headers = ['KODE TOKO', 'NAMA TOKO', 'WILAYAH', 'MODUL', 'PIC', 'JUMLAH ENTRI'];
+      rows = storesArr.map(function(st) {
+        return {
+          'KODE TOKO': st.kode,
+          'NAMA TOKO': st.nama,
+          'WILAYAH': st.wilayah,
+          'MODUL': Object.keys(st.mods).join('; '),
+          'PIC': Object.keys(st.pics).join('; '),
+          'JUMLAH ENTRI': st.count
+        };
+      });
+      filename = 'IC_SUPPORT_SEMUA_TOKO_' + todayIso() + '.csv';
+    } else if (key === 'ALL_REPORTS') {
+      var entriesAll = window._sayaDetailEntries || [];
+      if (entriesAll.length === 0) return;
+      headers = ['MODUL', 'ID', 'TANGGAL', 'KODE TOKO', 'NAMA TOKO', 'AM', 'AS', 'PIC'];
+      rows = entriesAll.map(function(e) {
+        return {
+          'MODUL': e.modLabel,
+          'ID': String(e.record['ID'] || e.record['NOMOR'] || ''),
+          'TANGGAL': String(e.record[e.dateField] || ''),
+          'KODE TOKO': String(e.record['KODE TOKO'] || ''),
+          'NAMA TOKO': String(e.record['NAMA TOKO'] || ''),
+          'AM': String(e.record['AM'] || ''),
+          'AS': String(e.record['INISIAL AS'] || e.record['AS'] || ''),
+          'PIC': getSayaRecordPicGas(e.record)
+        };
+      });
+      filename = 'IC_SUPPORT_SEMUA_LAPORAN_' + todayIso() + '.csv';
+    } else {
+      var entriesMod = window._sayaDetailEntries || [];
+      if (entriesMod.length === 0) return;
+      headers = HEADERS[key] || [];
+      rows = entriesMod.map(function(e) { return e.record; });
+    }
+    var lines = [headers.map(escCsv).join(',')].concat(
+      rows.map(function(r) { return headers.map(function(h) { return escCsv(r[h]); }).join(','); })
+    );
+    var blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
   }
 
   function editFromSayaDetail(idx) {
@@ -4724,6 +4828,20 @@
     renderDvrPasswordTableOnlyGas();
   }
 
+  function buildDvrPwdStoreMapGas() {
+    var map = {};
+    (state.daftarToko || []).forEach(function(s) {
+      var kd = String(s['KODE TOKO'] || '').trim().toUpperCase();
+      if (!kd) return;
+      map[kd] = {
+        nama: String(s['NAMA TOKO'] || '').trim(),
+        am: String(getStoreAm(s) || s['AM'] || '').trim().toUpperCase(),
+        as: String(getStoreAs(s) || s['AS'] || s['INISIAL AS'] || '').trim().toUpperCase()
+      };
+    });
+    return map;
+  }
+
   function getFilteredDvrPasswordRowsGas() {
     var role = state.dvrPwdRole;
     if (!role || !canAccessDvrPasswordGas()) return [];
@@ -4733,38 +4851,46 @@
     var kodeQ = String(state.dvrPwdKode || '').trim().toUpperCase();
     var amQ = String(state.dvrPwdAm || '').trim().toUpperCase();
     var asQ = String(state.dvrPwdAs || '').trim().toUpperCase();
+    var storeMap = buildDvrPwdStoreMapGas();
     var dedup = {};
     var out = [];
 
-    (state.dvr || []).forEach(function(r) {
-      var kode = String(r['KODE TOKO'] || '').trim().toUpperCase();
-      var nama = String(r['NAMA TOKO'] || '').trim();
-      var am = String(r['AM'] || '').trim().toUpperCase();
-      var asVal = String(r['INISIAL AS'] || r['AS'] || '').trim().toUpperCase();
-      if (!kode && !nama) return;
-      if (kodeQ && kode.indexOf(kodeQ) === -1 && nama.toUpperCase().indexOf(kodeQ) === -1) return;
-      if (amQ && am !== amQ) return;
-      if (asQ && asVal !== asQ) return;
+    function appendFromSource(sourceRows, isFallback) {
+      (sourceRows || []).forEach(function(r) {
+        var kode = String(isFallback ? (r['TOKO'] || r['KODE TOKO'] || '') : (r['KODE TOKO'] || r['TOKO'] || '')).trim().toUpperCase();
+        var master = kode ? storeMap[kode] : null;
+        var nama = String(isFallback ? ((master && master.nama) || r['NAMA TOKO'] || '') : (r['NAMA TOKO'] || (master && master.nama) || '')).trim();
+        var am = String(isFallback ? ((master && master.am) || r['AM'] || '') : (r['AM'] || (master && master.am) || '')).trim().toUpperCase();
+        var asVal = String(isFallback ? ((master && master.as) || r['INISIAL AS'] || r['AS'] || '') : (r['INISIAL AS'] || r['AS'] || (master && master.as) || '')).trim().toUpperCase();
+        if (!kode && !nama) return;
+        if (kodeQ && kode.indexOf(kodeQ) === -1 && nama.toUpperCase().indexOf(kodeQ) === -1) return;
+        if (amQ && am !== amQ) return;
+        if (asQ && asVal !== asQ) return;
 
-      rolesToUse.forEach(function(rl) {
-        var userVal = String(r[rl.userKey] || '').trim();
-        var passVal = String(r[rl.passKey] || '').trim();
-        if (!userVal && !passVal) return;
-        var key = (kode || nama) + '__' + rl.id;
-        if (!dedup[key]) {
-          dedup[key] = true;
-          out.push({
-            kode: kode || '-',
-            nama: nama || '-',
-            am: am || '-',
-            as: asVal || '-',
-            role: rl.id,
-            user: userVal || '-',
-            password: passVal || '-'
-          });
-        }
+        rolesToUse.forEach(function(rl) {
+          var userVal = String(r[rl.userKey] || '').trim();
+          var passVal = String(r[rl.passKey] || '').trim();
+          if (!userVal && !passVal) return;
+          var key = (kode || nama) + '__' + rl.id;
+          if (!dedup[key]) {
+            dedup[key] = true;
+            out.push({
+              kode: kode || '-',
+              nama: nama || '-',
+              am: am || '-',
+              as: asVal || '-',
+              role: rl.id,
+              user: userVal || '-',
+              password: passVal || '-'
+            });
+          }
+        });
       });
-    });
+    }
+
+    // Prioritas 1: inputan hasil kunjungan DVR; Prioritas 2: cache master sheet pass_dvr (Nama/AM/AS dari daftar_toko)
+    appendFromSource(state.dvr, false);
+    appendFromSource(state.passDvr, true);
 
     var roleOrder = { ADMIN: 1, IC: 2, AREA: 3, MTC: 4, EDP: 5 };
     out.sort(function(a, b) {
@@ -4807,14 +4933,21 @@
     if (backBtn) backBtn.classList.remove('hidden');
     if (titleEl) titleEl.textContent = 'Password DVR · ' + (role === 'ALL' ? 'Semua User' : role);
 
+    var storeMapOpt = buildDvrPwdStoreMapGas();
     var amSet = {};
     var asSet = {};
-    (state.dvr || []).forEach(function(r) {
-      var am = String(r['AM'] || '').trim().toUpperCase();
-      var asVal = String(r['INISIAL AS'] || r['AS'] || '').trim().toUpperCase();
-      if (am) amSet[am] = true;
-      if (asVal) asSet[asVal] = true;
-    });
+    function collectAmAs(rows, isFallback) {
+      (rows || []).forEach(function(r) {
+        var kode = String(isFallback ? (r['TOKO'] || r['KODE TOKO'] || '') : (r['KODE TOKO'] || r['TOKO'] || '')).trim().toUpperCase();
+        var master = kode ? storeMapOpt[kode] : null;
+        var am = String(isFallback ? ((master && master.am) || r['AM'] || '') : (r['AM'] || (master && master.am) || '')).trim().toUpperCase();
+        var asVal = String(isFallback ? ((master && master.as) || r['INISIAL AS'] || r['AS'] || '') : (r['INISIAL AS'] || r['AS'] || (master && master.as) || '')).trim().toUpperCase();
+        if (am) amSet[am] = true;
+        if (asVal) asSet[asVal] = true;
+      });
+    }
+    collectAmAs(state.dvr, false);
+    collectAmAs(state.passDvr, true);
     var amOpts = Object.keys(amSet).sort();
     var asOpts = Object.keys(asSet).sort();
 
@@ -4851,7 +4984,7 @@
     var wrapEl = document.getElementById('dvr-pwd-table-wrap');
     var copyBtn = document.getElementById('dvr-pwd-copy-btn');
     var jpgBtn = document.getElementById('dvr-pwd-jpg-btn');
-    if (subEl) subEl.textContent = rows.length + ' data ditemukan dari inputan DVR';
+    if (subEl) subEl.textContent = rows.length + ' data ditemukan (prioritas inputan DVR + pass_dvr)';
     if (copyBtn) copyBtn.disabled = rows.length === 0;
     if (jpgBtn) jpgBtn.disabled = rows.length === 0;
     if (!wrapEl) return;
@@ -5945,11 +6078,13 @@
         else if (mod === 'BRANKAS') { const c = calcBrangkas(r); sum = 'Catatan: ' + rp(r['A. UANG BERDASARKAN CATATAN']) + ' · Selisih (B-A): <strong class="' + (c.ba < 0 ? 't-danger' : 't-text') + '">' + rp(c.ba) + '</strong> · Akhir: <strong class="' + (c.akhir !== 0 ? 't-danger' : 't-success') + '">' + rp(c.akhir) + '</strong>'; }
         else if (mod === 'NBR') sum = 'Total NBR: <strong class="t-warning">' + rp(calcNbr(r)) + '</strong> · Pending: ' + esc(r['LAMA PENDING RETUR'] || '-');
         else sum = 'PIC IC: ' + esc(r['PIC IC']);
-        return '<tr class="t-table-row transition-colors"><td class="px-4 py-3 whitespace-nowrap"><div class="font-mono-tabular font-semibold t-text">' + esc(r['ID']) + '</div><div class="t-muted">' + tglId(r[dateKey]) + '</div></td>' +
+        const editedBy = String(r['DIEDIT OLEH'] || '').trim();
+        const editedByHtml = editedBy ? '<div class="text-[10px] italic t-muted mt-0.5">di edit oleh ' + esc(editedBy.toLowerCase()) + '</div>' : '';
+        return '<tr class="t-table-row transition-colors"><td class="px-4 py-3 whitespace-nowrap"><div class="font-mono-tabular font-semibold t-text">' + esc(r['ID']) + '</div><div class="t-muted">' + tglId(r[dateKey]) + '</div>' + editedByHtml + '</td>' +
           '<td class="px-4 py-3 whitespace-nowrap"><div class="font-semibold t-text"><span class="font-mono-tabular t-accent">' + esc(r['KODE TOKO']) + '</span> — ' + esc(r['NAMA TOKO']) + '</div><div class="t-muted">AM: ' + esc(r['AM']) + ' / AS: ' + esc(r[asKey]) + '</div></td>' +
           '<td class="px-4 py-3 whitespace-nowrap">' + sum + '</td>' +
           '<td class="px-4 py-3 whitespace-nowrap text-right">' +
-          ((state.isOwner && state.session && String(state.session.nip || '').trim() === OWNER_NIP) ? '<button onclick="editRow(\'' + mod + '\', ' + globalIdx + ')" class="px-2.5 py-1.5 mr-1.5 font-semibold t-ghost-btn rounded-lg">Edit</button>' : '') +
+          (canUserEditAllRecordsGas() ? '<button onclick="editRow(\'' + mod + '\', ' + globalIdx + ')" class="px-2.5 py-1.5 mr-1.5 font-semibold t-ghost-btn rounded-lg">Edit</button>' : '') +
           '<button onclick="openReportFromRow(\'' + mod + '\', ' + globalIdx + ')" class="px-2.5 py-1.5 font-semibold t-btn-primary rounded-lg">Kirim</button>' +
           ((state.isOwner && state.session && String(state.session.nip || '').trim() === OWNER_NIP) ? '<button type="button" onclick="requestDeleteRow(\'' + mod + '\', ' + globalIdx + ')" class="px-2.5 py-1.5 ml-1.5 font-semibold t-btn-danger rounded-lg">Hapus Data</button>' : '') +
           '</td></tr>';
@@ -6669,12 +6804,14 @@
           return '<div class="' + (pIdx > 0 ? 'mt-1.5' : '') + '"><div class="font-semibold t-text">' + prefix + esc(p.nama || '-') + '</div>' +
             '<div class="t-muted font-mono-tabular">' + esc(p.nik || '-') + ' · ' + esc(p.jabatan || '-') + '</div></div>';
         }).join('');
-        return '<tr class="t-table-row transition-colors"><td class="px-4 py-3 whitespace-nowrap align-top"><div class="font-mono-tabular font-bold t-text">' + esc(r['NOMOR'] || '-') + '</div><div class="t-muted font-mono-tabular">' + ddmmyyyy(r['TGL DIBUAT']) + ' · ' + esc(r['ID']) + '</div></td>' +
+        const editedBy = String(r['DIEDIT OLEH'] || '').trim();
+        const editedByHtml = editedBy ? '<div class="text-[10px] italic t-muted mt-0.5">di edit oleh ' + esc(editedBy.toLowerCase()) + '</div>' : '';
+        return '<tr class="t-table-row transition-colors"><td class="px-4 py-3 whitespace-nowrap align-top"><div class="font-mono-tabular font-bold t-text">' + esc(r['NOMOR'] || '-') + '</div><div class="t-muted font-mono-tabular">' + ddmmyyyy(r['TGL DIBUAT']) + ' · ' + esc(r['ID']) + '</div>' + editedByHtml + '</td>' +
           '<td class="px-4 py-3 whitespace-nowrap align-top"><div class="font-semibold t-text"><span class="t-accent font-mono-tabular">' + esc(r['KODE TOKO']) + '</span> — ' + esc(r['NAMA TOKO']) + '</div><div class="t-muted font-mono-tabular">NKL: <strong class="t-danger">' + rp(r['NKL']) + '</strong></div></td>' +
           '<td class="px-4 py-3 whitespace-nowrap align-top">' + pelakuCellHtml + '</td>' +
           '<td class="px-4 py-3 align-top"><div class="font-bold t-accent font-mono-tabular">' + rp(nom) + ' (' + items.length + ' penyimpangan)</div><div class="text-[11px] t-muted">' + esc(terbilangRupiah(nom)) + '</div></td>' +
           '<td class="px-4 py-3 whitespace-nowrap text-right align-top">' +
-          ((state.isOwner && state.session && String(state.session.nip || '').trim() === OWNER_NIP) ? '<button onclick="editRow(\'LHP\', ' + globalIdx + ')" class="px-2.5 py-1.5 mr-1.5 font-semibold t-ghost-btn rounded-lg">Edit</button>' : '') +
+          (canUserEditAllRecordsGas() ? '<button onclick="editRow(\'LHP\', ' + globalIdx + ')" class="px-2.5 py-1.5 mr-1.5 font-semibold t-ghost-btn rounded-lg">Edit</button>' : '') +
           '<button onclick="downloadLhpCsvByIdx(' + globalIdx + ')" class="px-2.5 py-1.5 mr-1.5 font-semibold t-btn-primary rounded-lg">CSV</button>' +
           '<button onclick="downloadLhpWordByIdx(' + globalIdx + ')" class="px-2.5 py-1.5 font-semibold t-ghost-btn t-accent rounded-lg">Word (.doc)</button>' +
           ((state.isOwner && state.session && String(state.session.nip || '').trim() === OWNER_NIP) ? '<button type="button" onclick="requestDeleteRow(\'LHP\', ' + globalIdx + ')" class="px-2.5 py-1.5 ml-1.5 font-semibold t-btn-danger rounded-lg">Hapus Data</button>' : '') +
@@ -8265,6 +8402,12 @@
         if (mod === 'NBR') payload['PIC'] = sessionPic;
         if (mod === 'AKTIVA') payload['PIC IC'] = sessionPic;
       }
+      delete payload['DIEDIT OLEH'];
+    } else {
+      const editorPic = (state.session && (state.session.pic || state.session.nama || state.session.nip))
+        ? String(state.session.pic || state.session.nama || state.session.nip).trim()
+        : '';
+      if (editorPic) payload['DIEDIT OLEH'] = editorPic;
     }
     if (mod === 'DVR' && String(payload['ADA DVR (PC)?'] || 'Tidak').toUpperCase() !== 'YA') {
       payload['ADA DVR (PC)?'] = 'Tidak';
