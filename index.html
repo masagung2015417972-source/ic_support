@@ -5500,7 +5500,7 @@
       var actionHtml = mod === 'LHP'
         ? '<div class="flex items-center gap-1.5 shrink-0">' +
           '<button type="button" onclick="triggerSendReportLhpDownloadGas(\'csv\', ' + idx + ')" class="px-3 py-1.5 rounded-lg text-xs font-semibold t-btn-primary">CSV</button>' +
-          '<button type="button" onclick="triggerSendReportLhpDownloadGas(\'word\', ' + idx + ')" class="px-3 py-1.5 rounded-lg text-xs font-semibold t-ghost-btn t-accent">Word (.doc)</button>' +
+          '<button type="button" onclick="triggerSendReportLhpDownloadGas(\'word\', ' + idx + ')" class="px-3 py-1.5 rounded-lg text-xs font-semibold t-ghost-btn t-accent">Word (.docx)</button>' +
           '</div>'
         : '<button type="button" onclick="triggerSendReportItemGas(' + idx + ')" class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold t-btn-primary shrink-0"><i data-lucide="send" class="w-3.5 h-3.5"></i><span>Kirim / Salin</span></button>';
       return '<div class="rounded-xl t-surface-sub p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">' +
@@ -5565,7 +5565,7 @@
     var prev = state._lastFilteredRows;
     state._lastFilteredRows = rows;
     try {
-      downloadLhpCsvByIdx(idx);
+      downloadLhpWordByIdx(idx);
     } finally {
       state._lastFilteredRows = prev;
     }
@@ -5680,7 +5680,7 @@
         defs.map(function(item) {
           var cnt = (getAllRowsByModGas(item.id) || []).length;
           var onclick = item.id === 'LHP' ? 'setCsvModalLhpModeGas(true)' : 'downloadAllModuleCsvGas(\'' + item.id + '\')';
-          var sub = item.id === 'LHP' ? ('Per toko (' + cnt + ')') : (cnt + ' laporan');
+          var sub = item.id === 'LHP' ? ('Word · Per toko (' + cnt + ')') : (cnt + ' laporan');
           return '<button type="button" ' + (cnt === 0 ? 'disabled ' : '') + 'onclick="' + onclick + '" class="rounded-xl border t-border t-surface-sub p-4 text-left hover:opacity-90 disabled:opacity-45 disabled:cursor-not-allowed transition-all flex items-center gap-3">' +
             '<div class="w-9 h-9 rounded-lg t-badge-soft flex items-center justify-center shrink-0"><i data-lucide="' + item.icon + '" class="w-4 h-4 t-accent"></i></div>' +
             '<div class="min-w-0"><div class="text-sm font-bold t-text truncate">' + esc(item.label) + '</div>' +
@@ -5692,7 +5692,7 @@
     }
 
     if (backBtn) backBtn.classList.remove('hidden');
-    if (titleEl) titleEl.textContent = 'Download CSV · LHP (Per Toko)';
+    if (titleEl) titleEl.textContent = 'Download Word · LHP (Per Toko)';
     bodyEl.innerHTML =
       '<div class="px-4 py-3 border-b t-border shrink-0">' +
       '<div class="relative flex items-center"><i data-lucide="search" class="w-3.5 h-3.5 t-muted absolute left-3 pointer-events-none"></i>' +
@@ -5715,7 +5715,7 @@
       });
     }) : baseRows;
     window._csvModalLhpRows = filtered;
-    if (subEl) subEl.textContent = filtered.length + ' toko/laporan LHP tersedia untuk diunduh satuan';
+    if (subEl) subEl.textContent = filtered.length + ' toko/laporan LHP tersedia untuk diunduh sebagai Word (.docx)';
     if (!filtered.length) {
       wrapEl.innerHTML = '<div class="text-center py-10 text-xs t-muted">Belum ada laporan LHP yang cocok.</div>';
       return;
@@ -5729,7 +5729,7 @@
         '<span class="text-xs t-muted font-mono-tabular">' + esc(rec['TGL DIBUAT'] || '-') + '</span></div>' +
         '<div class="text-sm font-semibold t-text truncate mt-1">' + esc(rec['NAMA TOKO'] || '-') + '</div>' +
         '<div class="text-[11px] t-muted font-mono-tabular truncate">No: ' + esc(rec['NOMOR'] || '-') + ' · ID: ' + esc(recId) + '</div></div>' +
-        '<button type="button" onclick="triggerCsvModalLhpDownloadGas(' + idx + ')" class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold t-btn-primary shrink-0"><i data-lucide="download" class="w-3.5 h-3.5"></i><span>Download CSV</span></button></div>';
+        '<button type="button" onclick="triggerCsvModalLhpDownloadGas(' + idx + ')" class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold t-btn-primary shrink-0"><i data-lucide="download" class="w-3.5 h-3.5"></i><span>Download Word</span></button></div>';
     }).join('');
     safeCreateIcons();
   }
@@ -6063,7 +6063,7 @@
         { id: 'LHP', label: 'LHP', icon: 'file-text' }
       ].map(function(item) {
         var cnt = (getAllRowsByModGas(item.id) || []).length;
-        var sub = item.id === 'LHP' ? ('Per toko (' + cnt + ')') : (cnt + ' laporan');
+        var sub = item.id === 'LHP' ? ('Word · Per toko (' + cnt + ')') : (cnt + ' laporan');
         return '<button type="button" ' + (cnt === 0 ? 'disabled ' : '') + 'onclick="downloadCsvFromDropdownGas(\'' + item.id + '\')" class="group w-full pl-11 pr-4 sm:pl-12 sm:pr-5 py-3 flex items-center justify-between gap-3 text-left t-table-row disabled:opacity-45 disabled:cursor-not-allowed transition-colors">' +
           '<span class="flex items-center gap-2.5 min-w-0"><i data-lucide="' + item.icon + '" class="w-4 h-4 t-accent shrink-0"></i>' +
           '<span class="text-xs font-normal text-[var(--t-subnav-idle-text)] group-hover:text-[var(--t-text-primary)] truncate transition-colors">' + esc(item.label) + '</span></span>' +
@@ -7399,7 +7399,7 @@
           '<td class="px-4 py-3 whitespace-nowrap text-right align-top">' +
           (canUserEditAllRecordsGas() ? '<button onclick="editRow(\'LHP\', ' + globalIdx + ')" class="px-2.5 py-1.5 mr-1.5 font-semibold t-ghost-btn rounded-lg">Edit</button>' : '') +
           '<button onclick="downloadLhpCsvByIdx(' + globalIdx + ')" class="px-2.5 py-1.5 mr-1.5 font-semibold t-btn-primary rounded-lg">CSV</button>' +
-          '<button onclick="downloadLhpWordByIdx(' + globalIdx + ')" class="px-2.5 py-1.5 font-semibold t-ghost-btn t-accent rounded-lg">Word (.doc)</button>' +
+          '<button onclick="downloadLhpWordByIdx(' + globalIdx + ')" class="px-2.5 py-1.5 font-semibold t-ghost-btn t-accent rounded-lg">Word (.docx)</button>' +
           ((state.isOwner && state.session && String(state.session.nip || '').trim() === OWNER_NIP) ? '<button type="button" onclick="requestDeleteRow(\'LHP\', ' + globalIdx + ')" class="px-2.5 py-1.5 ml-1.5 font-semibold t-btn-danger rounded-lg">Hapus Data</button>' : '') +
           '</td></tr>';
       }).join('') : '<tr><td colspan="5" class="p-8 text-center t-muted">Belum ada data LHP.</td></tr>') + '</tbody></table></div>' +
@@ -7416,120 +7416,57 @@
   function downloadLhpWordByIdx(idx) {
     const r = (state._lastFilteredRows || [])[idx];
     if (!r) return;
+    if (!state.session || !state.session.nip || !state.session.token) {
+      showToast('Sesi login tidak ditemukan. Silakan login kembali.', true);
+      return;
+    }
     const kode = String(r['KODE TOKO'] || '').trim();
-    const store = state.daftarToko.find(s => String(s['KODE TOKO'] || '').trim().toUpperCase() === kode.toUpperCase()) || {};
-    const amVal = String(getStoreAm(store) || r['AM'] || '-').trim().toUpperCase() || '-';
-    const namaToko = String(r['NAMA TOKO'] || store['NAMA TOKO'] || '-').trim();
-    const nk = r['NK'] !== undefined && r['NK'] !== '' ? r['NK'] : (store['NK'] || 0);
-    const nl = r['NL'] !== undefined && r['NL'] !== '' ? r['NL'] : (store['NL'] || 0);
-    const nkl = r['NKL'] !== undefined && r['NKL'] !== '' ? r['NKL'] : (store['NKL'] || 0);
-    const rawTglSo = r['TGL SO'] || store['TGL SO'] || '';
-    const tglSo = rawTglSo ? ddmmyyyy(rawTglSo).replace(/-/g, ' \u2013 ') : '-';
-    const tglBuat = r['TGL DIBUAT'] || '';
-    const tglBuatEnDash = tglBuat ? ddmmyyyy(tglBuat).replace(/-/g, ' \u2013 ') : '-';
-    const items = parsePenyimpangan(r['DATA PENYIMPANGAN (JSON)']);
-    const motifLines = buildLhpMotifLinesGas(r);
-    const motifListHtml = motifLines.length > 0 ? motifLines.map(esc).join('<br/>') : '-';
-    const cleanTxt = val => {
-      const s = String(val === undefined || val === null ? '' : val).trim();
-      return s || '-';
-    };
-    const nom = r['NOMINAL PENGUNGKAPAN'] || 0;
-    const nomor = String(r['NOMOR'] || '-').trim();
-    const perpetrators = extractLhpPerpetratorsGas(r);
-    const resolveItemPelaku = function(it) {
-      const itemNik = String((it && it.pelakuNik) || '').trim();
-      const itemNama = String((it && it.pelakuNama) || '').trim();
-      const itemJab = String((it && it.pelakuJabatan) || '').trim();
-      const matched = perpetrators.find(function(p) {
-        return (itemNik && String(p.nik || '').trim().toUpperCase() === itemNik.toUpperCase()) ||
-          (itemNama && String(p.nama || '').trim().toUpperCase() === itemNama.toUpperCase());
-      }) || perpetrators[0] || { nik: '', nama: '', jabatan: '' };
-      return {
-        nama: itemNama || matched.nama || '-',
-        nik: itemNik || matched.nik || '-',
-        jabatan: itemJab || matched.jabatan || '-'
-      };
-    };
-    const formatPelakuHtml = function(p) {
-      return esc(p.nama || '-') + ' / ' + esc(p.nik || '-') + ' / ' + esc(p.jabatan || '-');
-    };
-    const showPelakuNum = perpetrators.length > 1;
-    const pelakuListHtml = perpetrators.map(function(p, pIdx) {
-      return (showPelakuNum ? ((pIdx + 1) + '. ') : '') + formatPelakuHtml(p);
-    }).join('<br/>');
+    const store = state.daftarToko.find(function(s) {
+      return String(s['KODE TOKO'] || '').trim().toUpperCase() === kode.toUpperCase();
+    }) || null;
+    if (state._lhpDocxBusy) {
+      showToast('Sedang membuat dokumen Word LHP, mohon tunggu...', false);
+      return;
+    }
+    state._lhpDocxBusy = true;
+    showToast('Menyiapkan dokumen Word LHP (.docx)...', false);
 
-    const penyimpanganTablesHtml = !items.length
-      ? '<div style="margin-bottom:18px;">' +
-        '<div style="margin-bottom:4px;font-size:10.5pt;font-weight:bold;">' + formatPelakuHtml(resolveItemPelaku()) + '</div>' +
-        '<table style="border:1px solid #334155;font-size:10.5pt;"><thead><tr style="background:#f1f5f9;">' +
-        '<th style="border:1px solid #334155;padding:8px;text-align:left;">PERATURAN YANG DILANGGAR</th>' +
-        '<th style="border:1px solid #334155;padding:8px;text-align:left;">URAIAN PENYIMPANGAN</th></tr></thead>' +
-        '<tbody><tr><td style="border:1px solid #334155;padding:6px;vertical-align:top;">-</td>' +
-        '<td style="border:1px solid #334155;padding:6px;vertical-align:top;">Belum ada rincian penyimpangan.</td></tr></tbody></table></div>'
-      : (function() {
-          const penyimpanganCountByPelaku = {};
-          return items.map(function(it, idx2) {
-            const pInfo = resolveItemPelaku(it);
-            const pKey = String(pInfo.nik || '').trim().toUpperCase() + '||' + String(pInfo.nama || '').trim().toUpperCase();
-            const pNo = (penyimpanganCountByPelaku[pKey] || 0) + 1;
-            penyimpanganCountByPelaku[pKey] = pNo;
-            const pelakuLine = formatPelakuHtml(pInfo);
-            const spacer = idx2 < items.length - 1 ? '<div style="font-size:10.5pt;line-height:1.2;">&nbsp;</div>' : '';
-            return '<div style="margin-bottom:' + (idx2 < items.length - 1 ? '4px' : '18px') + ';">' +
-              '<div style="margin-bottom:4px;font-size:10.5pt;font-weight:bold;">' + pelakuLine + '</div>' +
-              '<table style="border:1px solid #334155;font-size:10.5pt;"><thead><tr style="background:#f1f5f9;">' +
-              '<th style="border:1px solid #334155;padding:8px;text-align:left;">PERATURAN YANG DILANGGAR</th>' +
-              '<th style="border:1px solid #334155;padding:8px;text-align:left;">URAIAN PENYIMPANGAN</th></tr></thead><tbody>' +
-              '<tr><td style="border:1px solid #334155;padding:8px;vertical-align:top;width:36%;white-space:pre-line;">' + esc(cleanTxt(it.peraturan)) + '</td>' +
-              '<td style="border:1px solid #334155;padding:8px;vertical-align:top;width:64%;">' +
-              '<div style="font-weight:bold;margin-bottom:4px;">Penyimpangan ' + pNo + '</div>' +
-              '<table style="width:100%;border-collapse:collapse;font-size:10.5pt;">' +
-              '<tr><td style="width:105px;vertical-align:top;">&bull; Modus</td><td style="width:12px;vertical-align:top;">:</td><td>' + esc(cleanTxt(it.modus)) + '</td></tr>' +
-              '<tr><td style="vertical-align:top;">&bull; Motif</td><td style="vertical-align:top;">:</td><td>' + esc(cleanTxt(it.motif)) + '</td></tr>' +
-              '<tr><td style="vertical-align:top;">&bull; Seharusnya</td><td style="vertical-align:top;">:</td><td>' + esc(cleanTxt(it.seharusnya)) + '</td></tr>' +
-            '<tr><td style="vertical-align:top;">&bull; Akibatnya</td><td style="vertical-align:top;">:</td><td>' + esc(cleanTxt(it.akibatnya)) + '</td></tr>' +
-            '<tr><td style="vertical-align:top;">&bull; Terungkap</td><td style="vertical-align:top;">:</td><td><strong>' + esc(formatRpCommaNoSpace(it.terungkap)) + '</strong></td></tr>' +
-              '</table></td></tr></tbody></table></div>' + spacer;
-          }).join('');
-        })();
-
-    const html = '<!DOCTYPE html><html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8" /><title>LHP ' + esc(kode) + '</title>' +
-      '<style>body{font-family:Arial,Calibri,sans-serif;font-size:10.5pt;color:#0f172a;line-height:1.4;}table{border-collapse:collapse;width:100%;}</style></head><body>' +
-      '<table style="margin-bottom:10px;"><tr><td style="font-weight:bold;font-size:11pt;">Inventory Control IDM</td><td style="text-align:right;font-size:9.5pt;color:#475569;">Update : ' + esc(tglBuatEnDash) + '</td></tr></table>' +
-      '<div style="font-size:13pt;font-weight:bold;text-decoration:underline;">LAPORAN HASIL PENYIDIKAN</div>' +
-      '<div style="font-size:10.5pt;margin-bottom:12px;">Nomor : ' + esc(nomor) + '</div>' +
-      '<div style="text-align:right;margin-bottom:10px;">Medan, ' + esc(tglBuatEnDash) + '</div>' +
-      '<table style="margin-bottom:14px;font-size:10.5pt;">' +
-      '<tr><td style="width:90px;vertical-align:top;">Kepada :</td><td>Bapak YKA</td></tr>' +
-      '<tr><td style="vertical-align:top;">Dari :</td><td>IC IDM - Cabang MEDAN</td></tr>' +
-      '<tr><td style="vertical-align:top;">Cc. :</td><td>&ndash; Bpk/Ibu WYI , SAO , MJO<br/>&ndash; Bpk/Ibu SAN, TPD , FWS , ' + esc(amVal) + ' , MAR</td></tr>' +
-      '<tr><td style="vertical-align:top;">Hal :</td><td>Penyelidikan NKL Toko IDM ' + esc(namaToko) + ' (' + esc(kode) + ') bulan ' + esc(monthTitle(tglBuat)) + ' Cabang Medan<br/>Atas Hasil SO Tgl. ' + esc(tglSo) + '</td></tr>' +
-      '<tr><td></td><td>&bull; NK : ' + esc(formatRpCommaNoSpace(nk)) + '</td></tr>' +
-      '<tr><td></td><td>&bull; NL : ' + esc(formatRpCommaNoSpace(nl)) + '</td></tr>' +
-      '<tr><td></td><td>&bull; NKL : <strong>' + esc(formatRpCommaNoSpace(nkl)) + '</strong></td></tr></table>' +
-      '<table style="margin-bottom:14px;font-size:10.5pt;">' +
-      '<tr><td style="width:190px;vertical-align:top;">I. Pelaku Fraud</td><td style="width:14px;vertical-align:top;">:</td><td>' + pelakuListHtml + '</td></tr>' +
-      '<tr><td style="vertical-align:top;">II. Waktu Kejadian</td><td style="vertical-align:top;">:</td><td>' + esc(monthYearTitle(tglBuat)) + '</td></tr>' +
-      '<tr><td style="vertical-align:top;">III. Tempat Kejadian</td><td style="vertical-align:top;">:</td><td>IDM ' + esc(namaToko) + ' (' + esc(kode) + ')</td></tr>' +
-      '<tr><td style="vertical-align:top;">IV. Tindak Pelanggaran</td><td style="vertical-align:top;">:</td><td>' + esc(cleanTxt(r['TINDAK PELANGGARAN'])) + '</td></tr>' +
-      '<tr><td style="vertical-align:top;">V. Uraian singkat kejadian</td><td style="vertical-align:top;">:</td><td>' + esc(cleanTxt(r['URAIAN SINGKAT KEJADIAN'])) + '</td></tr>' +
-      '<tr><td style="vertical-align:top;">VI. Barang bukti</td><td style="vertical-align:top;">:</td><td>' + esc(cleanTxt(r['BARANG BUKTI'])) + '</td></tr>' +
-      '<tr><td style="vertical-align:top;">VII. Motif</td><td style="vertical-align:top;">:</td><td>' + motifListHtml + '</td></tr>' +
-      '<tr><td style="vertical-align:top;">VIII. Pengungkapan</td><td style="vertical-align:top;">:</td><td><strong>Rp. ' + esc(commaRibuan(nom)) + ',- ' + esc(terbilangRupiah(nom)) + '</strong></td></tr>' +
-      '<tr><td style="vertical-align:top;">IX. Pihak yang dirugikan</td><td style="vertical-align:top;">:</td><td>Personil Toko IDM ' + esc(namaToko) + ' (' + esc(kode) + ') dan PT Indomarco Prismatama</td></tr></table>' +
-      penyimpanganTablesHtml +
-      '<p style="margin-bottom:4px;">Demikian Laporan ini dibuat dan mohon agar dapat segera ditindak lanjuti.</p><p style="margin-bottom:36px;">Terima kasih</p>' +
-      '<table style="font-size:10.5pt;text-align:center;"><tr><td style="width:50%;height:56px;"></td><td style="width:50%;height:56px;"></td></tr>' +
-      '<tr><td>( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; )<br/><strong>ICM</strong></td><td>( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; )<br/><strong>SPV Investigasi</strong></td></tr></table></body></html>';
-
-    const blob = new Blob(['\uFEFF' + html], { type: 'application/msword;charset=utf-8;' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'LHP_' + (kode || 'TOKO') + '_' + String(r['ID'] || 'LHP').replace(/[^a-zA-Z0-9_-]/g, '_') + '.doc';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
+    apiCall('exportLhpDocx', {
+      nip: state.session.nip,
+      token: state.session.token,
+      record: r,
+      storeInfo: store
+    })
+      .then(function(res) {
+        if (!res || !res.base64) {
+          throw new Error((res && res.message) || 'Server tidak mengembalikan file DOCX.');
+        }
+        const binary = atob(String(res.base64));
+        const len = binary.length;
+        const bytes = new Uint8Array(len);
+        for (let i = 0; i < len; i++) {
+          bytes[i] = binary.charCodeAt(i);
+        }
+        const mime = res.mimeType || 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+        const fileName = res.fileName || ('LHP_' + (kode || 'TOKO') + '_' + String(r['ID'] || 'LHP').replace(/[^a-zA-Z0-9_-]/g, '_') + '.docx');
+        const blob = new Blob([bytes], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function() { URL.revokeObjectURL(url); }, 1500);
+        showToast('Dokumen ' + fileName + ' berhasil diunduh.', false);
+      })
+      .catch(function(err) {
+        const msg = err && err.message ? err.message : 'Gagal membuat dokumen Word (.docx). Pastikan Code.gs terbaru sudah di-deploy ulang dan izin Google Docs/Drive disetujui.';
+        showToast(msg, true);
+      })
+      .then(function() {
+        state._lhpDocxBusy = false;
+      });
   }
 
   function downloadLhpCsvByIdx(idx) {
