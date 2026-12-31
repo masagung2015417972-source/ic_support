@@ -7461,7 +7461,11 @@
         showToast('Dokumen ' + fileName + ' berhasil diunduh.', false);
       })
       .catch(function(err) {
-        const msg = err && err.message ? err.message : 'Gagal membuat dokumen Word (.docx). Pastikan Code.gs terbaru sudah di-deploy ulang dan izin Google Docs/Drive disetujui.';
+        const rawMsg = err && err.message ? String(err.message) : '';
+        const isPermErr = /permission|DocumentApp\.create|DriveApp|auth\/documents|auth\/drive|external_request|authoriz/i.test(rawMsg);
+        const msg = isPermErr
+          ? 'Izin Google Docs/Drive belum diaktifkan di Apps Script. Buka editor Apps Script > jalankan fungsi otorisasiExportWord() satu kali > setujui izin > lalu Deploy > Manage deployments > Edit > New version > Deploy.'
+          : (rawMsg || 'Gagal membuat dokumen Word (.docx). Pastikan Code.gs terbaru sudah di-deploy ulang dan izin Google Docs/Drive disetujui.');
         showToast(msg, true);
       })
       .then(function() {
